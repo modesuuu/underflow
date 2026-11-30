@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "boxicons/css/boxicons.min.css";
 import { RootShell } from "@/components/layout/RootShell";
 import { AppToaster } from "@/components/ui/AppToaster";
@@ -30,6 +30,17 @@ export const metadata: Metadata = {
     description:
       "Student collaboration hub: find portfolio projects, apply, and build together.",
   },
+};
+
+// The virtual keyboard resizes the layout viewport instead of
+// overlaying it: the chat composers (Circle, Inbox) sit at the
+// bottom of a h-dvh flex column, so without this the keyboard
+// covers the input on Android Chrome and the user types blind.
+// Desktop browsers ignore interactiveWidget.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  interactiveWidget: "resizes-content",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

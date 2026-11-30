@@ -179,7 +179,7 @@ export function ZoneSwitcher({
             type="button"
             onClick={() => onSelectZone(zone.id)}
             aria-current={active ? "page" : undefined}
-            className={`flex shrink-0 cursor-pointer items-center gap-1 rounded-full px-3 py-1.5 text-sm whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none ${
+            className={`flex shrink-0 cursor-pointer items-center gap-1 rounded-full px-3 py-2 text-sm whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none ${
               active
                 ? "bg-accent font-medium text-on-accent"
                 : "bg-bg text-muted hover:text-ink"
@@ -222,7 +222,7 @@ export function ZoneSwitcher({
           onClick={onCreateZone}
           aria-label={t("circle.addZone")}
           title={t("circle.addZone")}
-          className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-bg text-muted transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+          className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-bg text-muted transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
         >
           <Icon name="plus" size={16} />
         </button>
