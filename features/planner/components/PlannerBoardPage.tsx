@@ -732,21 +732,11 @@ function ServerBoardCanvas({ collabId }: { collabId: string }) {
     void refreshServerTeamBoards();
   }, []);
 
-  // Default month: the earliest open task's month, else this month.
+  // Default month: always the current month (user decision 2026-12-01).
   useEffect(() => {
     if (!data || viewYear !== null) return;
-    const open = data.tasks
-      .filter((tk) => !tk.done && tk.dueDate)
-      .map((tk) => tk.dueDate as string)
-      .sort();
-    if (open.length > 0) {
-      const [y, m] = open[0].split("-").map(Number);
-      setViewYear(y);
-      setViewMonth(m - 1);
-    } else {
-      setViewYear(today.getFullYear());
-      setViewMonth(today.getMonth());
-    }
+    setViewYear(today.getFullYear());
+    setViewMonth(today.getMonth());
   }, [data, viewYear, today]);
 
   // Live sync: a planner-task push for this collab re-fetches.
