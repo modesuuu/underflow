@@ -33,6 +33,7 @@ import { ZoneSettingsModal } from "./ZoneSettingsModal";
 import { CreateCircleRows } from "./CreateCircleRows";
 import { circleStatusKey } from "./statusLabel";
 import { ZoneConversation } from "./ZoneConversation";
+import { CircleWorkspaceSkeleton } from "./CircleWorkspaceSkeleton";
 import { ZoneHeader } from "./ZoneHeader";
 import { ZoneSidebar, ZoneSwitcher } from "./ZoneSidebar";
 
@@ -450,9 +451,7 @@ export function CircleWorkspace({
         breadcrumbLeaf={t("circle.title")}
         variant="detail"
       >
-        <div className="flex flex-1 items-center justify-center px-6 py-16 text-center text-sm text-muted">
-          {t("circle.loadingCircles")}
-        </div>
+        <CircleWorkspaceSkeleton />
       </AppShell>
     );
   }
@@ -564,12 +563,12 @@ export function CircleWorkspace({
               </>
             )}
           </>
-        ) : (
+        ) : detailError ? (
           <div className="flex flex-1 items-center justify-center px-6 py-16 text-center text-sm text-muted">
-            {detailError
-              ? t("circle.loadError")
-              : t("circle.loadingCircles")}
+            {t("circle.loadError")}
           </div>
+        ) : (
+          <CircleWorkspaceSkeleton />
         )}
         {showCreateCircle || createCircleOpen ? (
           <CreateCircleModal

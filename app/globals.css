@@ -530,3 +530,17 @@ html.theme-anim *::after {
     transform-origin: top left;
   }
 }
+
+@layer utilities {
+  /* Chat composer bottom padding that clears the phone home
+     indicator: at least 1rem, more where the OS reports a
+     bottom safe area. Desktop keeps the old 1.5rem. */
+  .composer-safe {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+  @media (min-width: 640px) {
+    .composer-safe {
+      padding-bottom: 1.5rem;
+    }
+  }
+}

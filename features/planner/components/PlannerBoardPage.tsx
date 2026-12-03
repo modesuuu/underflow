@@ -200,11 +200,27 @@ const TASK_ICONS = [
 ];
 // Who column width (px), one day column (px), and one pill lane
 // (px). Pills are 44px tall (h-11) with 4px of air in a lane.
-const WHO_W = 220;
-const DAY_W = 132;
+// These are the DESKTOP values; BoardCanvas narrows them on
+// phones (see useIsNarrow below) so the Who column stops eating
+// ~60% of a 390px viewport.
+const WHO_W_DESKTOP = 220;
+const DAY_W_DESKTOP = 132;
 const LANE_H = 52;
 // (The board's width and open-scroll offset live in BoardCanvas
 // now, derived from the viewed month.)
+
+/** Phones (<md): true below the md breakpoint, live. */
+function useIsNarrow() {
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 767px)");
+    const apply = () => setNarrow(query.matches);
+    apply();
+    query.addEventListener("change", apply);
+    return () => query.removeEventListener("change", apply);
+  }, []);
+  return narrow;
+}
 
 // Board data shapes live in the boards store (../boards);
 // these aliases keep the canvas's local naming.
@@ -716,21 +732,11 @@ function ServerBoardCanvas({ collabId }: { collabId: string }) {
     void refreshServerTeamBoards();
   }, []);
 
-  // Default month: the earliest open task's month, else this month.
+  // Default month: always the current month (user decision 2026-12-01).
   useEffect(() => {
     if (!data || viewYear !== null) return;
-    const open = data.tasks
-      .filter((tk) => !tk.done && tk.dueDate)
-      .map((tk) => tk.dueDate as string)
-      .sort();
-    if (open.length > 0) {
-      const [y, m] = open[0].split("-").map(Number);
-      setViewYear(y);
-      setViewMonth(m - 1);
-    } else {
-      setViewYear(today.getFullYear());
-      setViewMonth(today.getMonth());
-    }
+    setViewYear(today.getFullYear());
+    setViewMonth(today.getMonth());
   }, [data, viewYear, today]);
 
   // Live sync: a planner-task push for this collab re-fetches.
@@ -1059,6 +1065,16 @@ function BoardCanvas({
   onTodayMonth?: () => void;
 }) {
   const { t } = useLanguage();
+  // Phones (<md): shrink the board geometry so the board stays
+  // usable. At desktop widths the 220px Who column leaves ~1 day
+  // visible on a 390px phone; at 132px Who + 96px days, 2+ days
+  // fit beside it. Every pixel in this canvas derives from these
+  // two values (grid, wash, today line, pill math, drag judge),
+  // so the drag, gravity and position persistence follow
+  // automatically. Desktop values are unchanged.
+  const narrow = useIsNarrow();
+  const WHO_W = narrow ? 132 : WHO_W_DESKTOP;
+  const DAY_W = narrow ? 96 : DAY_W_DESKTOP;
   // The board renders a real month; these aliases keep the
   // existing sample-board code untouched.
   const SAMPLE_DAYS = month.days;
@@ -2415,7 +2431,7 @@ function BoardCanvas({
         <button
           type="button"
           onClick={scrollToTodayWeek}
-          className="rounded-full border border-line bg-surface px-3.5 py-2 text-xs font-medium text-ink"
+          className="rounded-full border border-line bg-surface px-3.5 py-2 text-xs font-medium text-ink max-md:px-4 max-md:py-2.5 max-md:text-sm"
         >
           {t("planner.today")}
         </button>
@@ -2425,14 +2441,14 @@ function BoardCanvas({
               type="button"
               onClick={onPrevMonth}
               aria-label={t("planner.prevMonth")}
-              className="flex h-7 w-7 items-center justify-center rounded-full text-ink hover:bg-active"
+              className="flex h-7 w-7 items-center justify-center rounded-full text-ink hover:bg-active max-md:h-9 max-md:w-9"
             >
               <Icon name="chevron-left" size={16} />
             </button>
             <button
               type="button"
               onClick={onTodayMonth}
-              className="px-2 text-xs font-medium text-ink"
+              className="px-2 text-xs font-medium text-ink max-md:px-3 max-md:text-sm"
             >
               {month.monthLabel}
             </button>
@@ -2440,7 +2456,7 @@ function BoardCanvas({
               type="button"
               onClick={onNextMonth}
               aria-label={t("planner.nextMonth")}
-              className="flex h-7 w-7 items-center justify-center rounded-full text-ink hover:bg-active"
+              className="flex h-7 w-7 items-center justify-center rounded-full text-ink hover:bg-active max-md:h-9 max-md:w-9"
             >
               <Icon name="chevron-right" size={16} />
             </button>
@@ -2535,7 +2551,7 @@ function BoardCanvas({
                   onPointerCancel={() => {
                     rowDownRef.current = null;
                   }}
-                  className="flex cursor-pointer items-center gap-3 border-t border-line px-4 hover:bg-active/50"
+                  className="flex cursor-pointer items-center gap-3 border-t border-line px-4 hover:bg-active/50 max-md:gap-2 max-md:px-3"
                   style={{
                     height: rowHeights[mi],
                     transition:
@@ -2566,14 +2582,14 @@ function BoardCanvas({
                       )}
                     </span>
                     
-                                          <span className="truncate text-2xs text-muted">
+                                          <span className="truncate text-2xs text-muted max-md:hidden">
                       {member.role}
                     </span>
                   </div>
                   <Icon
                     name="chevron-right"
                     size={16}
-                    className="ml-auto shrink-0 text-muted"
+                    className="ml-auto shrink-0 text-muted max-md:hidden"
                   />
                 </div>
               ))}
@@ -2760,7 +2776,9 @@ function BoardCanvas({
             className={`fixed inset-y-0 right-0 z-[90] flex flex-col border-l border-line bg-surface shadow-2xl ${
               memberLeaving ? "sheet-out" : "sheet-in"
             }`}
-            style={{ width: "clamp(320px, 50vw, 900px)" }}
+            style={{
+              width: narrow ? "100vw" : "clamp(320px, 50vw, 900px)",
+            }}
           >
             <div className="flex items-center justify-between px-6 pt-5">
               <span className="font-mono text-2xs font-medium uppercase tracking-wider text-muted">
@@ -2961,7 +2979,9 @@ function BoardCanvas({
             className={`fixed inset-y-0 right-0 z-[90] flex flex-col border-l border-line bg-surface shadow-2xl ${
               detailLeaving ? "sheet-out" : "sheet-in"
             }`}
-            style={{ width: "clamp(320px, 50vw, 900px)" }}
+            style={{
+              width: narrow ? "100vw" : "clamp(320px, 50vw, 900px)",
+            }}
           >
             <div className="flex items-center justify-between px-6 pt-5">
               <span className="font-mono text-2xs font-medium uppercase tracking-wider text-muted">

@@ -11,6 +11,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
+import { PlannerBoardSkeleton } from "./PlannerBoardSkeleton";
 import {
   setCreateBoardOpen,
   teamBoardId,
@@ -37,7 +38,7 @@ export function TasksIndexRedirect() {
       router.replace(`/tasks/${boards[0].id}`);
     }
   }, [loaded, serverLoaded, boards, serverBoards, router]);
-  if (!loaded || !serverLoaded) return null;
+  if (!loaded || !serverLoaded) return <PlannerBoardSkeleton />;
   if (serverBoards.length === 0 && boards.length === 0) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 py-16 text-center">

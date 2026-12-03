@@ -13,6 +13,7 @@ import {
   subscribeZoneMessages,
 } from "../store";
 import { Composer } from "./Composer";
+import { CircleMessageRowsSkeleton } from "./CircleWorkspaceSkeleton";
 import { MessageTimeline } from "./MessageTimeline";
 import type {
   CircleDetail,
@@ -339,9 +340,7 @@ export function ZoneConversation({
   if (phase === "loading") {
     return (
       <div className="flex flex-1 flex-col">
-        <div className="flex flex-1 items-center justify-center px-6 py-16">
-          <p className="text-sm text-subtle">{t("circle.loadingMessages")}</p>
-        </div>
+        <CircleMessageRowsSkeleton />
         <Composer zone={zone} onSend={handleSend} />
       </div>
     );

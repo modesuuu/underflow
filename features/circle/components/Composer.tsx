@@ -160,7 +160,7 @@ export function Composer({
 
   if (!zone.memberCanPost) {
     return (
-      <div className="shrink-0 px-4 pt-2 pb-4 sm:px-6 sm:pb-6">
+      <div className="composer-safe shrink-0 px-4 pt-2 sm:px-6">
         <p className="flex items-center gap-2 rounded-full bg-bg px-4 py-2.5 text-sm text-muted">
           <Icon name="lock" size={13} className="shrink-0" />
           {t("circle.zoneReadOnly")}
@@ -202,7 +202,7 @@ export function Composer({
 
   return (
     <form
-      className="relative shrink-0 px-4 pt-2 pb-4 sm:px-6 sm:pb-6"
+      className="composer-safe relative shrink-0 px-4 pt-2 sm:px-6"
       onSubmit={(e) => {
         e.preventDefault();
         void submit();
@@ -212,7 +212,7 @@ export function Composer({
         <ul
           role="listbox"
           aria-label={t("circle.mentionLabel")}
-          className="absolute inset-x-4 bottom-full z-20 mb-1 overflow-hidden rounded-lg border border-line bg-surface shadow-lg sm:inset-x-6"
+          className="absolute inset-x-4 bottom-full z-20 mb-1 max-h-56 overflow-y-auto rounded-lg border border-line bg-surface shadow-lg sm:inset-x-6"
         >
           {candidates.map((c, i) => (
             <li key={c.kind === "everyone" ? "everyone" : c.name}>
@@ -314,7 +314,7 @@ export function Composer({
             onClick={() => fileInputRef.current?.click()}
             aria-label={t("circle.attachFiles")}
             title={t("circle.attachFiles")}
-            className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-line/40 hover:text-ink focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+            className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-line/40 hover:text-ink focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
           >
             <Icon name="paperclip" size={17} />
           </button>
