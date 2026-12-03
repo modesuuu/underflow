@@ -41,6 +41,10 @@ interface KickMemberDialogProps {
  * blocks submit until the field holds real text. While the kick
  * is in flight the buttons lock; on failure the dialog stays open
  * with the message intact and the parent toasts the reason.
+ *
+ * Header is a centered column (icon on top, title below) and the
+ * body text is centered too; the label, textarea, and buttons stay
+ * left-aligned / right-aligned as before.
  */
 export function KickMemberDialog({
   memberName,
@@ -88,19 +92,19 @@ export function KickMemberDialog({
     >
       <div
         onClick={(event) => event.stopPropagation()}
-        className="flex max-h-[calc(100dvh-2rem)] w-full max-w-[320px] flex-col gap-4 overflow-y-auto rounded-lg bg-surface p-6 shadow-xl max-md:max-w-[calc(100vw-2rem)] max-md:p-4"
+        className="flex max-h-[calc(100dvh-2rem)] w-full max-w-md flex-col gap-4 overflow-y-auto rounded-lg bg-surface p-6 shadow-xl max-md:max-w-[calc(100vw-2rem)] max-md:p-4"
       >
-        <div className="flex items-center gap-2">
+        <div className="flex flex-col items-center gap-3 text-center">
           <Icon
             name="error-circle"
-            size={24}
+            size={32}
             className="shrink-0 text-badge"
           />
-          <h3 className="text-lg font-bold text-ink">
+          <h3 className="text-center text-lg font-bold text-ink">
             {t("mycollab.kickTitle", { name: memberName })}
           </h3>
         </div>
-        <p className="text-sm text-muted">
+        <p className="text-center text-sm text-muted">
           {t("mycollab.kickBody", { name: memberName })}
         </p>
         <div className="flex flex-col gap-1.5">
