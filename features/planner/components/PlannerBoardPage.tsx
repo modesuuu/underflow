@@ -769,7 +769,7 @@ function ServerBoardCanvas({ collabId }: { collabId: string }) {
         </p>
         <Link
           href="/tasks"
-          className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium text-ink"
+          className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink"
         >
           {t("planner.backToTasks")}
         </Link>
@@ -793,14 +793,14 @@ function ServerBoardCanvas({ collabId }: { collabId: string }) {
               await setPlannerEnabled(collabId, true);
               await load();
             }}
-            className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-on-accent"
+            className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-on-accent"
           >
             {t("planner.enableBtn")}
           </button>
         )}
         <Link
           href="/tasks"
-          className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium text-ink"
+          className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink"
         >
           {t("planner.backToTasks")}
         </Link>
@@ -915,13 +915,13 @@ function MigrateTeamBoard({
         <button
           type="button"
           onClick={() => setAttempt((n) => n + 1)}
-          className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-on-accent"
+          className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-on-accent"
         >
           {t("planner.collabsRetry")}
         </button>
         <Link
           href="/tasks"
-          className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium text-ink"
+          className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink"
         >
           {t("planner.backToTasks")}
         </Link>
@@ -978,7 +978,7 @@ function LocalBoardPage({ boardId }: { boardId: string }) {
         </p>
         <Link
           href="/tasks"
-          className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium text-ink"
+          className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink"
         >
           {t("planner.backToTasks")}
         </Link>
@@ -999,7 +999,7 @@ function LocalBoardPage({ boardId }: { boardId: string }) {
         </p>
         <Link
           href="/tasks"
-          className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium text-ink"
+          className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink"
         >
           {t("planner.backToTasks")}
         </Link>
@@ -2275,7 +2275,7 @@ function BoardCanvas({
             <button
               type="button"
               onClick={() => setSwitchOpen((v) => !v)}
-              className="flex max-w-[240px] items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-sm text-ink"
+              className="flex max-w-[240px] items-center gap-2 rounded-md border border-line bg-surface px-4 py-2 text-sm text-ink"
             >
             <span className="truncate">{board.name}</span>
               <Icon name="chevron-down" size={14} />
@@ -2351,7 +2351,7 @@ function BoardCanvas({
           <button
             type="button"
             onClick={openAdd}
-            className="flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-medium text-on-accent"
+            className="flex items-center gap-1.5 rounded-md bg-accent px-4 py-2 text-sm font-medium text-on-accent"
           >
             <Icon name="plus" size={14} />
             {t("planner.addTask")}
@@ -2360,7 +2360,7 @@ function BoardCanvas({
             <button
               type="button"
               onClick={() => setConfirmDeleteBoard(true)}
-              className="flex items-center gap-1.5 rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium"
+              className="flex items-center gap-1.5 rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium"
               style={{ color: "#b3261e" }}
             >
               <Icon name="trash" size={14} />
@@ -2375,17 +2375,17 @@ function BoardCanvas({
         <button
           type="button"
           onClick={scrollToTodayWeek}
-          className="rounded-full border border-line bg-surface px-3.5 py-2 text-xs font-medium text-ink max-md:px-4 max-md:py-2.5 max-md:text-sm"
+          className="rounded-md border border-line bg-surface px-3.5 py-2 text-xs font-medium text-ink max-md:px-4 max-md:py-2.5 max-md:text-sm"
         >
           {t("planner.today")}
         </button>
         {onPrevMonth && onNextMonth && onTodayMonth && (
-          <div className="flex items-center gap-1 rounded-full border border-line bg-surface px-1 py-1">
+          <div className="flex items-center gap-1 rounded-md border border-line bg-surface px-1 py-1">
             <button
               type="button"
               onClick={onPrevMonth}
               aria-label={t("planner.prevMonth")}
-              className="flex h-7 w-7 items-center justify-center rounded-full text-ink hover:bg-active max-md:h-9 max-md:w-9"
+              className="flex h-7 w-7 items-center justify-center rounded-md text-ink hover:bg-active max-md:h-9 max-md:w-9"
             >
               <Icon name="chevron-left" size={16} />
             </button>
@@ -2400,7 +2400,7 @@ function BoardCanvas({
               type="button"
               onClick={onNextMonth}
               aria-label={t("planner.nextMonth")}
-              className="flex h-7 w-7 items-center justify-center rounded-full text-ink hover:bg-active max-md:h-9 max-md:w-9"
+              className="flex h-7 w-7 items-center justify-center rounded-md text-ink hover:bg-active max-md:h-9 max-md:w-9"
             >
               <Icon name="chevron-right" size={16} />
             </button>
@@ -3044,7 +3044,7 @@ function BoardCanvas({
                   type="button"
                   disabled={!detailCanEdit}
                   onClick={toggleDetailDone}
-                  className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium ${
+                  className={`flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium ${
                     detailTask.done
                       ? "border border-line text-ink"
                       : "bg-accent text-on-accent"
@@ -3059,7 +3059,7 @@ function BoardCanvas({
                   <button
                     type="button"
                     onClick={() => setConfirmDelete(true)}
-                    className="flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-medium hover:bg-active"
+                    className="flex items-center gap-2 rounded-md border border-line px-4 py-2 text-sm font-medium hover:bg-active"
                     style={{ color: "#b3261e" }}
                   >
                     <Icon name="trash" size={15} />
@@ -3108,14 +3108,14 @@ function BoardCanvas({
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(false)}
-                  className="rounded-full border border-line px-4 py-2 text-sm font-medium text-ink"
+                  className="rounded-md border border-line px-4 py-2 text-sm font-medium text-ink"
                 >
                   {t("common.cancel")}
                 </button>
                 <button
                   type="button"
                   onClick={deleteDetailTask}
-                  className="rounded-full px-4 py-2 text-sm font-medium text-white"
+                  className="rounded-md px-4 py-2 text-sm font-medium text-white"
                   style={{ backgroundColor: "#b3261e" }}
                 >
                   {t("planner.deleteTask")}
@@ -3154,7 +3154,7 @@ function BoardCanvas({
                 <button
                   type="button"
                   onClick={() => setConfirmDeleteBoard(false)}
-                  className="rounded-full border border-line px-4 py-2 text-sm font-medium text-ink"
+                  className="rounded-md border border-line px-4 py-2 text-sm font-medium text-ink"
                 >
                   {t("common.cancel")}
                 </button>
@@ -3182,7 +3182,7 @@ function BoardCanvas({
                       rest.length > 0 ? `/tasks/${rest[0].id}` : "/tasks",
                     );
                   }}
-                  className="rounded-full px-4 py-2 text-sm font-medium text-white"
+                  className="rounded-md px-4 py-2 text-sm font-medium text-white"
                   style={{ backgroundColor: "#b3261e" }}
                 >
                   {t("planner.deleteBoard")}
@@ -3289,14 +3289,14 @@ function BoardCanvas({
                 <button
                   type="button"
                   onClick={() => setAddOpen(false)}
-                  className="rounded-full border border-line px-4 py-2 text-sm font-medium text-ink"
+                  className="rounded-md border border-line px-4 py-2 text-sm font-medium text-ink"
                 >
                   {t("common.cancel")}
                 </button>
                 <button
                   type="button"
                   onClick={submitAdd}
-                  className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-on-accent"
+                  className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-on-accent"
                 >
                   {t("planner.addTask")}
                 </button>
