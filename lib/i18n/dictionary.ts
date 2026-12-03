@@ -1125,7 +1125,7 @@ export const en = {
   "mycollab.kickMessageLabel": "Message for {name}",
   "mycollab.kickMessagePlaceholder": "Tell them why they are being removed.",
   "mycollab.kickMessageRequired": "Write a message first. The member reads it in their inbox.",
-  "mycollab.kickSubmit": "Kirim & Kick",
+  "mycollab.kickSubmit": "Send & Kick",
   "mycollab.memberKickedToast": "{name} removed from the project",
   "mycollab.couldntKickMember": "Couldn't remove this member",
   "mycollab.setStatusFor": "Set status for {name}",
