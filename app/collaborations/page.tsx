@@ -35,10 +35,10 @@ function CollabGridSkeleton() {
               <div className="h-6 w-24 rounded-full bg-placeholder" />
               <div className="h-6 w-16 rounded-full bg-placeholder/60" />
             </div>
-            <div className="mt-3.5 h-5 w-2/3 rounded bg-placeholder" />
+            <div className="mt-3.5 h-5 w-2/3 rounded-sm bg-placeholder" />
             <div className="mt-2 flex flex-col gap-1.5">
-              <div className="h-3.5 w-full rounded bg-placeholder/70" />
-              <div className="h-3.5 w-4/5 rounded bg-placeholder/70" />
+              <div className="h-3.5 w-full rounded-sm bg-placeholder/70" />
+              <div className="h-3.5 w-4/5 rounded-sm bg-placeholder/70" />
             </div>
             <div className="mt-auto flex gap-1.5 pt-4">
               <div className="h-6 w-16 rounded-full bg-placeholder/70" />
@@ -47,8 +47,8 @@ function CollabGridSkeleton() {
             </div>
             <div className="mt-3.5 flex items-center justify-between border-t border-line/60 pt-3.5">
               <div className="flex flex-col gap-1.5">
-                <div className="h-4 w-24 rounded bg-placeholder" />
-                <div className="h-3 w-16 rounded bg-placeholder/70" />
+                <div className="h-4 w-24 rounded-sm bg-placeholder" />
+                <div className="h-3 w-16 rounded-sm bg-placeholder/70" />
               </div>
               <div className="h-8 w-20 rounded-full bg-placeholder" />
             </div>

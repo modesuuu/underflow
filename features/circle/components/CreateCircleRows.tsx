@@ -36,7 +36,7 @@ export function CreateCircleRows({
             type="button"
             disabled={creatingId === project.id}
             onClick={() => onCreate(project)}
-            className="pressable shrink-0 cursor-pointer rounded-full bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+            className="pressable shrink-0 cursor-pointer rounded-md bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
           >
             {creatingId === project.id
               ? t("circle.creating")

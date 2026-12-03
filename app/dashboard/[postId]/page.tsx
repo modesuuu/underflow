@@ -43,24 +43,24 @@ function PostDetailSkeleton() {
         <div className="flex items-center gap-2.5">
           <div className="size-9 shrink-0 rounded-full bg-placeholder" />
           <div className="flex flex-col gap-1.5">
-            <div className="h-3.5 w-28 rounded bg-placeholder" />
-            <div className="h-3 w-16 rounded bg-placeholder" />
+            <div className="h-3.5 w-28 rounded-sm bg-placeholder" />
+            <div className="h-3 w-16 rounded-sm bg-placeholder" />
           </div>
         </div>
         {/* Body */}
         <div className="flex flex-col gap-2">
-          <div className="h-3.5 w-full rounded bg-placeholder" />
-          <div className="h-3.5 w-5/6 rounded bg-placeholder" />
-          <div className="h-3.5 w-2/3 rounded bg-placeholder" />
+          <div className="h-3.5 w-full rounded-sm bg-placeholder" />
+          <div className="h-3.5 w-5/6 rounded-sm bg-placeholder" />
+          <div className="h-3.5 w-2/3 rounded-sm bg-placeholder" />
         </div>
         {/* Photo area — single big block like the real PhotoViewer/PhotoGrid,
             not a small 2x2 grid */}
         <div className="h-[306px] rounded-md bg-placeholder/60" />
         {/* Action counters */}
         <div className="flex items-center gap-4">
-          <div className="h-5 w-14 rounded bg-placeholder" />
-          <div className="h-5 w-14 rounded bg-placeholder" />
-          <div className="h-5 w-20 rounded bg-placeholder" />
+          <div className="h-5 w-14 rounded-sm bg-placeholder" />
+          <div className="h-5 w-14 rounded-sm bg-placeholder" />
+          <div className="h-5 w-20 rounded-sm bg-placeholder" />
         </div>
       </div>
 
@@ -78,11 +78,11 @@ function PostDetailSkeleton() {
           <div key={i} className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <div className="size-8 shrink-0 rounded-full bg-placeholder" />
-              <div className="h-3 w-32 rounded bg-placeholder" />
+              <div className="h-3 w-32 rounded-sm bg-placeholder" />
             </div>
             <div className="flex flex-col gap-2 pl-10">
-              <div className="h-3 w-full rounded bg-placeholder" />
-              <div className="h-3 w-2/3 rounded bg-placeholder" />
+              <div className="h-3 w-full rounded-sm bg-placeholder" />
+              <div className="h-3 w-2/3 rounded-sm bg-placeholder" />
             </div>
           </div>
         ))}

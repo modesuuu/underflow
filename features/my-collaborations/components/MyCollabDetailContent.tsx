@@ -300,7 +300,7 @@ export function MyCollabDetailContent({
                     type="button"
                     disabled={progressBusy}
                     onClick={() => void handleReopenProject()}
-                    className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-60"
+                    className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <Icon name="refresh" size={14} />
                     {t("mycollab.reopenProject")}
@@ -310,7 +310,7 @@ export function MyCollabDetailContent({
                     type="button"
                     disabled={progressBusy}
                     onClick={() => void handleCompleteProject()}
-                    className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-60"
+                    className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <Icon name="check" size={14} />
                     {t("mycollab.completeProject")}
@@ -319,7 +319,7 @@ export function MyCollabDetailContent({
                 <button
                   type="button"
                   onClick={() => setEditOpen(true)}
-                  className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   <Icon name="edit" size={14} />
                   {t("collab.editBtn")}
@@ -328,7 +328,7 @@ export function MyCollabDetailContent({
                   <button
                     type="button"
                     onClick={() => setConfirmingDelete(true)}
-                    className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-badge transition-colors hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-medium text-badge transition-colors hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   >
                     <Icon name="trash" size={14} />
                     {t("common.delete")}
@@ -407,7 +407,7 @@ export function MyCollabDetailContent({
                 type="button"
                 disabled={chatBusy}
                 onClick={() => void handleChatWithOwner()}
-                className="flex cursor-pointer items-center gap-1 rounded-full bg-accent px-4 py-2 text-xs font-medium text-on-accent transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex cursor-pointer items-center gap-1 rounded-md bg-accent px-4 py-2 text-xs font-medium text-on-accent transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <Icon name="message-rounded" size={14} />
                 {t("collab.chatWithOwner")}

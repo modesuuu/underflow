@@ -749,7 +749,7 @@ export function MakeCollabModal({
                   type="button"
                   onClick={confirmDeleteSkill}
                   disabled={deletingSkillId === pendingDeleteSkill.id}
-                  className="pressable cursor-pointer rounded-full bg-ink px-3 py-1.5 text-xs font-medium text-bg focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+                  className="pressable cursor-pointer rounded-md bg-ink px-3 py-1.5 text-xs font-medium text-bg focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {deletingSkillId === pendingDeleteSkill.id
                     ? t("modal.deleting")
@@ -759,7 +759,7 @@ export function MakeCollabModal({
                   type="button"
                   onClick={() => setPendingDeleteSkill(null)}
                   disabled={deletingSkillId === pendingDeleteSkill.id}
-                  className="pressable cursor-pointer rounded-full border border-line px-3 py-1.5 text-xs font-medium text-ink focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+                  className="pressable cursor-pointer rounded-md border border-line px-3 py-1.5 text-xs font-medium text-ink focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {t("common.cancel")}
                 </button>

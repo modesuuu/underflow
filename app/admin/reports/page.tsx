@@ -154,14 +154,14 @@ export default function AdminReportsPage() {
                     href.startsWith("/admin") ? (
                       <Link
                         href={href}
-                        className="rounded-full border border-line px-3 py-1 text-[13px] font-medium hover:text-ink"
+                        className="rounded-md border border-line px-3 py-1 text-[13px] font-medium hover:text-ink"
                       >
                         {t("admin.viewTarget")}
                       </Link>
                     ) : (
                       <a
                         href={href}
-                        className="rounded-full border border-line px-3 py-1 text-[13px] font-medium hover:text-ink"
+                        className="rounded-md border border-line px-3 py-1 text-[13px] font-medium hover:text-ink"
                       >
                         {t("admin.viewTarget")}
                       </a>
@@ -182,7 +182,7 @@ export default function AdminReportsPage() {
                           targetLabel: group.target_label,
                         })
                       }
-                      className="cursor-pointer rounded-full bg-accent px-3 py-1 text-[13px] font-medium text-on-accent"
+                      className="cursor-pointer rounded-md bg-accent px-3 py-1 text-[13px] font-medium text-on-accent"
                     >
                       {viewer.role === "super_admin"
                         ? group.target_type === "user"

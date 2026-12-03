@@ -221,7 +221,7 @@ export function GlobalSearch() {
                     <Link
                       href={entry.href}
                       onClick={() => setOpen(false)}
-                      className="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-bg focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                      className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-bg focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
                     >
                       {entry.photo !== undefined ? (
                         <Avatar src={entry.photo ?? undefined} alt={entry.label} size={36} />
@@ -276,7 +276,7 @@ export function GlobalSearch() {
                           });
                           setOpen(false);
                         }}
-                        className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-bg focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                        className="flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-bg focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
                       >
                         <Avatar
                           src={user.photo ?? undefined}
@@ -320,7 +320,7 @@ export function GlobalSearch() {
                           });
                           setOpen(false);
                         }}
-                        className="block rounded-xl px-3 py-2.5 transition-colors hover:bg-bg focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                        className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-bg focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
                       >
                         <span className="block truncate text-sm font-medium text-ink">
                           {project.title}
@@ -350,7 +350,7 @@ export function GlobalSearch() {
                           });
                           setOpen(false);
                         }}
-                        className="block rounded-xl px-3 py-2.5 transition-colors hover:bg-bg focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                        className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-bg focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
                       >
                         <span className="text-sm font-medium text-ink">{skill.skill_name}</span>
                       </Link>
@@ -362,7 +362,7 @@ export function GlobalSearch() {
                 <Link
                   href={`/search?q=${encodeURIComponent(q)}`}
                   onClick={() => setOpen(false)}
-                  className="block rounded-xl px-3 py-2.5 text-center text-sm font-medium text-accent transition-colors hover:bg-bg focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                  className="block rounded-lg px-3 py-2.5 text-center text-sm font-medium text-accent transition-colors hover:bg-bg focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
                 >
                   {t("search.seeAll", { q })}
                 </Link>

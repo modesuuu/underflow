@@ -37,8 +37,8 @@ function ProfileSkeleton() {
     <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto lg:flex-row lg:overflow-visible">
       <div className="flex w-full shrink-0 flex-col gap-4 lg:w-[300px]">
         <div className="aspect-square w-36 rounded-2xl bg-placeholder sm:w-40" />
-        <div className="h-6 w-40 rounded bg-placeholder" />
-        <div className="h-4 w-28 rounded bg-placeholder/60" />
+        <div className="h-6 w-40 rounded-sm bg-placeholder" />
+        <div className="h-4 w-28 rounded-sm bg-placeholder/60" />
         <div className="flex flex-col gap-2 pt-2">
           {Array.from({ length: 3 }).map((_, i) => (
             <div key={i} className="h-9 rounded-lg bg-bg" />
@@ -48,9 +48,9 @@ function ProfileSkeleton() {
       <div className="no-scrollbar flex min-w-0 flex-1 flex-col gap-6 lg:min-h-0 lg:overflow-y-auto">
         {Array.from({ length: 2 }).map((_, i) => (
           <div key={i} className="flex flex-col gap-3 rounded-2xl bg-bg p-5">
-            <div className="h-5 w-44 rounded bg-placeholder" />
-            <div className="h-4 w-72 max-w-full rounded bg-placeholder/60" />
-            <div className="h-4 w-56 max-w-full rounded bg-placeholder/60" />
+            <div className="h-5 w-44 rounded-sm bg-placeholder" />
+            <div className="h-4 w-72 max-w-full rounded-sm bg-placeholder/60" />
+            <div className="h-4 w-56 max-w-full rounded-sm bg-placeholder/60" />
           </div>
         ))}
       </div>

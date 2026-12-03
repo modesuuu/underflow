@@ -15,14 +15,14 @@ export const metadata: Metadata = {
 function SearchSkeleton() {
   return (
     <div className="mx-auto w-full max-w-2xl px-4 pt-8 pb-16 sm:px-6">
-      <div className="mx-auto h-3.5 w-48 rounded bg-placeholder" />
+      <div className="mx-auto h-3.5 w-48 rounded-sm bg-placeholder" />
       <div className="mt-8 flex flex-col gap-2">
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className="flex items-center gap-3 px-3 py-2.5">
             <div className="size-10 shrink-0 rounded-full bg-placeholder" />
             <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-              <div className="h-3.5 w-32 rounded bg-placeholder" />
-              <div className="h-3 w-20 rounded bg-placeholder/60" />
+              <div className="h-3.5 w-32 rounded-sm bg-placeholder" />
+              <div className="h-3 w-20 rounded-sm bg-placeholder/60" />
             </div>
           </div>
         ))}

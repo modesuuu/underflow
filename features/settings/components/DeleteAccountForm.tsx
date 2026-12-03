@@ -78,7 +78,7 @@ export function DeleteAccountForm() {
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="pressable cursor-pointer rounded-full border border-error px-3.5 py-1.5 text-sm font-medium text-error"
+            className="pressable cursor-pointer rounded-md border border-error px-3.5 py-1.5 text-sm font-medium text-error"
           >
             {t("settings.account.deleteButton")}
           </button>
@@ -109,7 +109,7 @@ export function DeleteAccountForm() {
               type="button"
               disabled={!ready || deleting}
               onClick={() => void onDelete()}
-              className="pressable cursor-pointer rounded-full bg-error px-3.5 py-1.5 text-sm font-medium text-white disabled:opacity-50"
+              className="pressable cursor-pointer rounded-md bg-error px-3.5 py-1.5 text-sm font-medium text-white disabled:opacity-50"
             >
               {t("settings.account.deleteFinal")}
             </button>
@@ -121,7 +121,7 @@ export function DeleteAccountForm() {
                 setConfirm("");
                 setError(null);
               }}
-              className="pressable cursor-pointer rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm font-medium text-ink disabled:opacity-50"
+              className="pressable cursor-pointer rounded-md border border-line bg-surface px-3.5 py-1.5 text-sm font-medium text-ink disabled:opacity-50"
             >
               {t("common.cancel")}
             </button>

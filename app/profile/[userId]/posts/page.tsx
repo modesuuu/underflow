@@ -34,13 +34,13 @@ function FeedColumnSkeleton() {
           <div className="flex items-center gap-3">
             <div className="size-8 rounded-full bg-placeholder" />
             <div className="flex flex-col gap-1.5">
-              <div className="h-3.5 w-28 rounded bg-placeholder" />
-              <div className="h-3 w-16 rounded bg-placeholder" />
+              <div className="h-3.5 w-28 rounded-sm bg-placeholder" />
+              <div className="h-3 w-16 rounded-sm bg-placeholder" />
             </div>
           </div>
           <div className="mt-4 flex flex-col gap-2">
-            <div className="h-3.5 w-full rounded bg-placeholder" />
-            <div className="h-3.5 w-2/3 rounded bg-placeholder" />
+            <div className="h-3.5 w-full rounded-sm bg-placeholder" />
+            <div className="h-3.5 w-2/3 rounded-sm bg-placeholder" />
           </div>
           <div className="mt-4 grid grid-cols-2 gap-2">
             <div className="aspect-square rounded-md bg-placeholder/60" />

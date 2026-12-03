@@ -126,7 +126,7 @@ function PendingRow({
   };
 
   return (
-    <div className="rounded-xl border border-line bg-surface px-5 py-4">
+    <div className="rounded-lg border border-line bg-surface px-5 py-4">
       <AppealMeta row={row} />
       {isSuper ? (
         <div className="mt-4 border-t border-line pt-4">
@@ -139,7 +139,7 @@ function PendingRow({
                 type="button"
                 onClick={() => decide("granted")}
                 disabled={busy}
-                className="rounded-full bg-accent px-3.5 py-1.5 text-[13px] font-medium text-on-accent disabled:opacity-50"
+                className="rounded-md bg-accent px-3.5 py-1.5 text-[13px] font-medium text-on-accent disabled:opacity-50"
               >
                 {busy ? t("common.saving") : t("admin.confirmGrant")}
               </button>
@@ -165,7 +165,7 @@ function PendingRow({
                   type="button"
                   onClick={() => decide("denied")}
                   disabled={busy || note.trim().length < 3}
-                  className="rounded-full bg-[#c9303a] px-3.5 py-1.5 text-[13px] font-medium text-white disabled:opacity-50"
+                  className="rounded-md bg-[#c9303a] px-3.5 py-1.5 text-[13px] font-medium text-white disabled:opacity-50"
                 >
                   {busy ? t("common.saving") : t("admin.denyAppeal")}
                 </button>
@@ -183,14 +183,14 @@ function PendingRow({
               <button
                 type="button"
                 onClick={() => setConfirmGrant(true)}
-                className="rounded-full bg-accent px-3.5 py-1.5 text-[13px] font-medium text-on-accent"
+                className="rounded-md bg-accent px-3.5 py-1.5 text-[13px] font-medium text-on-accent"
               >
                 {t("admin.grantAppeal")}
               </button>
               <button
                 type="button"
                 onClick={() => setDenyOpen(true)}
-                className="rounded-full border border-line px-3.5 py-1.5 text-[13px] font-medium transition-colors hover:text-ink"
+                className="rounded-md border border-line px-3.5 py-1.5 text-[13px] font-medium transition-colors hover:text-ink"
               >
                 {t("admin.denyAppeal")}
               </button>
@@ -276,7 +276,7 @@ export default function AdminAppealsPage() {
               {history.map((row) => (
                 <div
                   key={row.id}
-                  className="rounded-xl border border-line bg-surface px-5 py-4"
+                  className="rounded-lg border border-line bg-surface px-5 py-4"
                 >
                   <AppealMeta row={row} />
                   <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3.5 text-[13px] text-muted">

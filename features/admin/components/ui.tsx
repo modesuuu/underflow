@@ -111,7 +111,7 @@ export function Pagination({
           type="button"
           disabled={page <= 1}
           onClick={() => onPage(page - 1)}
-          className="cursor-pointer rounded-full border border-line bg-surface px-3 py-1 text-ink disabled:cursor-default disabled:opacity-40"
+          className="cursor-pointer rounded-md border border-line bg-surface px-3 py-1 text-ink disabled:cursor-default disabled:opacity-40"
         >
           {t("admin.previous")}
         </button>
@@ -119,7 +119,7 @@ export function Pagination({
           type="button"
           disabled={page >= totalPages}
           onClick={() => onPage(page + 1)}
-          className="cursor-pointer rounded-full border border-line bg-surface px-3 py-1 text-ink disabled:cursor-default disabled:opacity-40"
+          className="cursor-pointer rounded-md border border-line bg-surface px-3 py-1 text-ink disabled:cursor-default disabled:opacity-40"
         >
           {t("admin.next")}
         </button>
@@ -144,7 +144,7 @@ export function ErrorState({ onRetry }: { onRetry: () => void }) {
       <button
         type="button"
         onClick={onRetry}
-        className="mt-3 cursor-pointer rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-on-accent"
+        className="mt-3 cursor-pointer rounded-md bg-accent px-4 py-1.5 text-sm font-medium text-on-accent"
       >
         {t("common.retry")}
       </button>

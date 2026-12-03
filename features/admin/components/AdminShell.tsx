@@ -132,7 +132,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </p>
         <a
           href="/"
-          className="mt-2 rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-on-accent"
+          className="mt-2 rounded-md bg-accent px-4 py-1.5 text-sm font-medium text-on-accent"
         >
           {t("admin.backToApp")}
         </a>
@@ -146,7 +146,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       <button
         type="button"
         onClick={() => setAttempt((n) => n + 1)}
-        className="cursor-pointer rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-on-accent"
+        className="cursor-pointer rounded-md bg-accent px-4 py-1.5 text-sm font-medium text-on-accent"
       >
         {t("common.retry")}
       </button>

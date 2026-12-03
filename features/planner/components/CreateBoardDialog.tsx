@@ -193,7 +193,7 @@ export function CreateBoardDialog() {
                       <button
                         type="button"
                         onClick={() => void refreshOwnedCollabs()}
-                        className="rounded-full border border-line px-3 py-1.5 text-xs font-medium text-ink"
+                        className="rounded-md border border-line px-3 py-1.5 text-xs font-medium text-ink"
                       >
                         {t("planner.collabsRetry")}
                       </button>
@@ -271,7 +271,7 @@ export function CreateBoardDialog() {
             <button
               type="button"
               onClick={() => setCreateBoardOpen(false)}
-              className="rounded-full border border-line px-4 py-2 text-sm font-medium text-ink"
+              className="rounded-md border border-line px-4 py-2 text-sm font-medium text-ink"
             >
               {t("common.cancel")}
             </button>
@@ -279,7 +279,7 @@ export function CreateBoardDialog() {
               type="button"
               onClick={submit}
               disabled={!canCreate}
-              className="rounded-full bg-ink px-4 py-2 text-sm font-medium text-surface disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-md bg-ink px-4 py-2 text-sm font-medium text-surface disabled:cursor-not-allowed disabled:opacity-40"
             >
               {t("planner.createBoard")}
             </button>

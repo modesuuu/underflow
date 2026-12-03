@@ -20,7 +20,7 @@ function MyCollabBoardSkeleton() {
       {/* Header: title + subtitle (search lives in the TopBar). */}
       <div className="flex flex-col gap-1.5">
         <div className="h-10 w-80 max-w-full rounded-lg bg-placeholder" />
-        <div className="h-4 w-48 rounded bg-placeholder" />
+        <div className="h-4 w-48 rounded-sm bg-placeholder" />
       </div>
 
       {/* Kanban: four column placeholders, each with a header + 3 cards */}
@@ -29,7 +29,7 @@ function MyCollabBoardSkeleton() {
           <div key={col} className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-3">
             <div className="flex items-center gap-2 px-1 pt-1">
               <div className="size-6 rounded-full bg-placeholder" />
-              <div className="h-4 w-24 rounded bg-placeholder" />
+              <div className="h-4 w-24 rounded-sm bg-placeholder" />
               <div className="h-5 w-7 rounded-full bg-placeholder" />
             </div>
             {Array.from({ length: 3 }).map((_, i) => (

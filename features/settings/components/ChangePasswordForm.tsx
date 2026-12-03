@@ -110,7 +110,7 @@ export function ChangePasswordForm() {
         <button
           type="submit"
           disabled={saving}
-          className="pressable cursor-pointer rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-on-accent transition-opacity disabled:cursor-wait disabled:opacity-60"
+          className="pressable cursor-pointer rounded-md bg-accent px-5 py-2.5 text-sm font-medium text-on-accent transition-opacity disabled:cursor-wait disabled:opacity-60"
         >
           {t("settings.password.submit")}
         </button>

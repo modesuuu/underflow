@@ -98,14 +98,14 @@ function PendingRow({
               <button
                 type="button"
                 onClick={() => setMode("approve")}
-                className="cursor-pointer rounded-full bg-accent px-3.5 py-1 text-[13px] font-medium text-on-accent"
+                className="cursor-pointer rounded-md bg-accent px-3.5 py-1 text-[13px] font-medium text-on-accent"
               >
                 {t("admin.approve")}
               </button>
               <button
                 type="button"
                 onClick={() => setMode("reject")}
-                className="cursor-pointer rounded-full border border-line px-3.5 py-1 text-[13px] font-medium"
+                className="cursor-pointer rounded-md border border-line px-3.5 py-1 text-[13px] font-medium"
               >
                 {t("admin.reject")}
               </button>
@@ -120,7 +120,7 @@ function PendingRow({
                 type="button"
                 disabled={busy}
                 onClick={() => decide("approved")}
-                className="cursor-pointer rounded-full bg-accent px-3.5 py-1 text-[13px] font-medium text-on-accent disabled:opacity-40"
+                className="cursor-pointer rounded-md bg-accent px-3.5 py-1 text-[13px] font-medium text-on-accent disabled:opacity-40"
               >
                 {busy ? t("admin.executing") : t("admin.confirmExecution")}
               </button>
@@ -148,7 +148,7 @@ function PendingRow({
                   type="button"
                   disabled={busy || note.trim() === ""}
                   onClick={() => decide("rejected")}
-                  className="cursor-pointer rounded-full px-3.5 py-1 text-[13px] font-medium text-white disabled:opacity-40"
+                  className="cursor-pointer rounded-md px-3.5 py-1 text-[13px] font-medium text-white disabled:opacity-40"
                   style={{ background: "var(--color-error, #c9303a)" }}
                 >
                   {busy ? t("common.saving") : t("admin.rejectRequest")}

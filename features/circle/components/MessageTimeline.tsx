@@ -167,7 +167,7 @@ export function MessageTimeline({
             type="button"
             onClick={onLoadOlder}
             disabled={loadingOlder}
-            className="cursor-pointer rounded-full bg-bg px-3.5 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-line/40 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+            className="cursor-pointer rounded-md bg-bg px-3.5 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-line/40 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
           >
             {t("circle.loadOlderMessages")}
           </button>
