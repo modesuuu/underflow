@@ -437,9 +437,6 @@ function toLocalMembers(
       done: task.done,
       pencilled: task.pencilled,
       overdue: !task.done && task.dueDate !== null && task.dueDate < todayIso,
-      follows: task.follows !== null,
-      followsTaskId: task.follows?.id,
-      followsTitle: task.follows?.title,
       blocks: task.blocks ?? defaultBlocksFor(task.title),
       day: placed.day,
       span: placed.span,
@@ -459,14 +456,6 @@ function toLocalMembers(
   }
   return members;
 }
-
-// Sample follower pairing shown in the detail panel (the real
-// wiring reads the relation from the planner API later).
-const SAMPLE_FOLLOWS: Record<string, string> = {
-  "Implementasi board": "Review PR backend",
-};
-
-
 
 // Sample-phase stand-in for the signed-in user: who is looking at
 // the board decides whose pills may move.
@@ -1129,9 +1118,9 @@ function BoardCanvas({
     })),
   );
   // Server mode: the board's members come from the API. When a
-  // re-fetch lands (failed push, shifted followers, live sync,
-  // month change), replace the local state with the server's
-  // version — it is the source of truth.
+  // re-fetch lands (failed push, live sync, month change),
+  // replace the local state with the server's version — it is
+  // the source of truth.
   const boardMembers = board.members;
   useEffect(() => {
     if (!server) return;
@@ -1334,27 +1323,13 @@ function BoardCanvas({
   };
 
   // Server mode: push one task change to the API after the
-  // optimistic local update. A move that shifted followers
-  // re-fetches so the followers land where the server put
-  // them; on failure the board re-fetches (reverting the
-  // change) with a warning toast. Local boards skip this.
+  // optimistic local update. On failure the board re-fetches
+  // (reverting the change) with a warning toast. Local boards
+  // skip this.
   const pushTask = async (taskId: string | undefined, patch: TaskUpdate) => {
     if (!server || !taskId) return;
     try {
-      const updated = await updatePlannerTask(
-        server.collabId,
-        taskId,
-        patch,
-      );
-      if (updated.shiftedTaskIds && updated.shiftedTaskIds.length > 0) {
-        showToast(
-          "ok",
-          t("planner.shiftedNotice", {
-            n: updated.shiftedTaskIds.length,
-          }),
-        );
-        await server.refresh();
-      }
+      await updatePlannerTask(server.collabId, taskId, patch);
     } catch {
       showToast("warn", t("planner.toastSyncFailed"));
       await server.refresh();
@@ -1764,37 +1739,6 @@ function BoardCanvas({
   // Block edits keystroke often; the server push is debounced so
   // a typing burst becomes one request.
   const blocksTimerRef = useRef<number | null>(null);
-  const changeDetailFollows = (leaderId: string | null) => {
-    if (!detail) return;
-    const leader = leaderId
-      ? members.flatMap((m) => m.tasks).find((tk) => tk.id === leaderId)
-      : undefined;
-    const task = members[detail.member]?.tasks.find(
-      (tk) => tk.title === detail.title,
-    );
-    setMembers((prev) =>
-      prev.map((m, i) =>
-        i !== detail.member
-          ? m
-          : {
-              ...m,
-              tasks: m.tasks.map((tk) =>
-                tk.title === detail.title
-                  ? {
-                      ...tk,
-                      follows: !!leaderId,
-                      followsTaskId: leaderId ?? undefined,
-                      followsTitle: leader?.title,
-                    }
-                  : tk,
-              ),
-            },
-      ),
-    );
-    void pushTask(task?.id, { followsTaskId: leaderId });
-    showToast("ok", t("planner.taskUpdated"));
-  };
-
   const updateDetailBlocks = (blocks: Block[]) => {
     if (!detail) return;
     const task = members[detail.member]?.tasks.find(
@@ -3094,36 +3038,6 @@ function BoardCanvas({
                 <DetailRow icon="time" label={t("planner.duration")}>
                   {t("planner.daysCount").replace("{n}", String(detailSpan))}
                 </DetailRow>
-                {server ? (
-                  <DetailRow icon="link" label={t("planner.follows")}>
-                    <MenuSelect
-                      value={detailTask.followsTaskId ?? ""}
-                      disabled={!detailCanEdit}
-                      onChange={(v) =>
-                        changeDetailFollows(v === "" ? null : v)
-                      }
-                      options={[
-                        { value: "", label: t("planner.followsNone") },
-                        ...members
-                          .flatMap((m) => m.tasks)
-                          .filter(
-                            (tk) => tk.id && tk.id !== detailTask.id,
-                          )
-                          .map((tk) => ({
-                            value: tk.id as string,
-                            label: tk.title,
-                          })),
-                      ]}
-                    />
-                  </DetailRow>
-                ) : (
-                  detailTask.follows &&
-                  SAMPLE_FOLLOWS[detailTask.title] && (
-                    <DetailRow icon="link" label={t("planner.follows")}>
-                      {SAMPLE_FOLLOWS[detailTask.title]}
-                    </DetailRow>
-                  )
-                )}
               </div>
               <div className="mt-6 flex items-center justify-between gap-2">
                 <button

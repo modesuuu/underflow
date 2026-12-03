@@ -126,7 +126,7 @@ export function MyCollabBoard({ projects, myUserId }: MyCollabBoardProps) {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4 xl:divide-x xl:divide-line">
+        <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-4 xl:divide-x xl:divide-line">
           {columns.map(({ slug, cat, projects: columnProjects, startIndex }) => {
             const colLabel = t(COL_LABEL[slug] ?? "mycollab.colActive");
             return (
