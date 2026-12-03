@@ -439,6 +439,37 @@ export async function setMemberWorkStatus(
   );
 }
 
+/**
+ * A kick message must carry an actual reason — the backend
+ * rejects an empty one with 400, and the member reads this
+ * message in their inbox. Whitespace-only counts as empty.
+ */
+export function isKickMessageValid(message: string): boolean {
+  return message.trim().length > 0;
+}
+
+/**
+ * POST /api/collab/:id/members/:userId/kick (owner only): remove
+ * one member from the project. The message is required — the
+ * backend delivers it as a DM into the existing room with the
+ * kicked member. Throws on an empty message before any request
+ * leaves the device.
+ */
+export async function kickCollabMember(
+  id: string,
+  userId: string,
+  message: string
+): Promise<void> {
+  const trimmed = message.trim();
+  if (!trimmed) {
+    throw new Error("A message is required to kick a member.");
+  }
+  await apiFetch<ApiEnvelope<unknown>>(
+    `/api/collab/${id}/members/${userId}/kick`,
+    { method: "POST", body: JSON.stringify({ message: trimmed }) }
+  );
+}
+
 export type ApplyResult = { success: boolean; alreadyApplied?: boolean };
 
 /**

@@ -114,6 +114,28 @@ export function CollabDetailContent({ project }: CollabDetailContentProps) {
   const isOwnProject =
     sessionUser !== null && sessionUser.id === ownerPersonId;
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  // Double-click guard: the chat button stays disabled while the
+  // thread is being opened, so a second tap cannot fire a second
+  // POST /api/inbox/conversations.
+  const [chatBusy, setChatBusy] = useState(false);
+  const handleChatWithOwner = async () => {
+    if (chatBusy) return;
+    setChatBusy(true);
+    try {
+      await startDirectThread({
+        personId: ownerPersonId,
+        name: project.owner.name,
+        projectId: project.id,
+      });
+      router.push("/inbox");
+    } catch (err) {
+      toast.error(t("collab.couldntOpenChat"), {
+        description: backendErrorMessage(err),
+      });
+    } finally {
+      setChatBusy(false);
+    }
+  };
   // Authed refresh (client-side only: the server render has no token,
   // so the project prop carries no my_application). Fills in the
   // session user's application state + fresh seat counts.
@@ -275,21 +297,9 @@ export function CollabDetailContent({ project }: CollabDetailContentProps) {
           ) : (
             <button
               type="button"
-              onClick={async () => {
-                try {
-                  await startDirectThread({
-                    personId: ownerPersonId,
-                    name: project.owner.name,
-                    projectId: project.id,
-                  });
-                  router.push("/inbox");
-                } catch (err) {
-                  toast.error(t("collab.couldntOpenChat"), {
-                    description: backendErrorMessage(err),
-                  });
-                }
-              }}
-              className="flex cursor-pointer items-center gap-1 rounded-full bg-accent px-4 py-2 text-xs font-medium text-on-accent transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+              disabled={chatBusy}
+              onClick={() => void handleChatWithOwner()}
+              className="flex cursor-pointer items-center gap-1 rounded-full bg-accent px-4 py-2 text-xs font-medium text-on-accent transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Icon name="message-rounded" size={14} />
               {t("collab.chatWithOwner")}
