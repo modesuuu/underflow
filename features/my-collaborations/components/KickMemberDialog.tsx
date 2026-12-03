@@ -5,6 +5,27 @@ import { Icon } from "@/components/ui/Icon";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { isKickMessageValid } from "@/features/collaborations/api";
 
+// Same 767px query as the planner's useIsNarrow, but this copy
+// reads matchMedia synchronously in the initializer: the planner's
+// version starts false and flips in an effect, which is too late
+// here — the autofocus decision below is made at mount, so the
+// value has to be right on the first render.
+function useIsNarrow() {
+  const [narrow, setNarrow] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(max-width: 767px)").matches,
+  );
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 767px)");
+    const apply = () => setNarrow(query.matches);
+    apply();
+    query.addEventListener("change", apply);
+    return () => query.removeEventListener("change", apply);
+  }, []);
+  return narrow;
+}
+
 interface KickMemberDialogProps {
   memberName: string;
   onCancel: () => void;
@@ -27,6 +48,7 @@ export function KickMemberDialog({
   onSubmit,
 }: KickMemberDialogProps) {
   const { t } = useLanguage();
+  const isNarrow = useIsNarrow();
   const [message, setMessage] = useState("");
   const [showRequiredError, setShowRequiredError] = useState(false);
   const [sending, setSending] = useState(false);
@@ -66,7 +88,7 @@ export function KickMemberDialog({
     >
       <div
         onClick={(event) => event.stopPropagation()}
-        className="flex w-full max-w-[320px] flex-col gap-4 rounded-lg bg-surface p-6 shadow-xl"
+        className="flex max-h-[calc(100dvh-2rem)] w-full max-w-[320px] flex-col gap-4 overflow-y-auto rounded-lg bg-surface p-6 shadow-xl max-md:max-w-[calc(100vw-2rem)] max-md:p-4"
       >
         <div className="flex items-center gap-2">
           <Icon
@@ -99,8 +121,8 @@ export function KickMemberDialog({
             }}
             placeholder={t("mycollab.kickMessagePlaceholder")}
             rows={3}
-            autoFocus
-            className="w-full resize-none rounded-lg bg-bg px-3 py-2 text-sm text-ink outline-none placeholder:text-subtle focus-visible:ring-2 focus-visible:ring-accent"
+            autoFocus={!isNarrow}
+            className="w-full resize-none rounded-lg bg-bg px-3 py-2 text-sm text-ink outline-none placeholder:text-subtle focus-visible:ring-2 focus-visible:ring-accent max-md:text-base"
           />
           {showRequiredError && (
             <p role="alert" className="text-sm text-error">
@@ -108,12 +130,12 @@ export function KickMemberDialog({
             </p>
           )}
         </div>
-        <div className="flex justify-end gap-2">
+        <div className="flex justify-end gap-2 max-md:flex-col">
           <button
             type="button"
             disabled={sending}
             onClick={onCancel}
-            className="cursor-pointer rounded-md bg-bg px-4 py-2 text-sm font-medium text-muted transition-colors hover:bg-line/50 disabled:opacity-50"
+            className="cursor-pointer rounded-md bg-bg px-4 py-2 text-sm font-medium text-muted transition-colors hover:bg-line/50 disabled:opacity-50 max-md:min-h-11 max-md:w-full"
           >
             {t("common.cancel")}
           </button>
@@ -121,7 +143,7 @@ export function KickMemberDialog({
             type="button"
             disabled={sending}
             onClick={() => void handleSubmit()}
-            className="cursor-pointer rounded-md bg-badge px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50"
+            className="cursor-pointer rounded-md bg-badge px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50 max-md:min-h-11 max-md:w-full"
           >
             {sending ? t("common.sending") : t("mycollab.kickSubmit")}
           </button>
