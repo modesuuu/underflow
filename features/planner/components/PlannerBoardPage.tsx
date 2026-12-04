@@ -437,9 +437,6 @@ function toLocalMembers(
       done: task.done,
       pencilled: task.pencilled,
       overdue: !task.done && task.dueDate !== null && task.dueDate < todayIso,
-      follows: task.follows !== null,
-      followsTaskId: task.follows?.id,
-      followsTitle: task.follows?.title,
       blocks: task.blocks ?? defaultBlocksFor(task.title),
       day: placed.day,
       span: placed.span,
@@ -459,14 +456,6 @@ function toLocalMembers(
   }
   return members;
 }
-
-// Sample follower pairing shown in the detail panel (the real
-// wiring reads the relation from the planner API later).
-const SAMPLE_FOLLOWS: Record<string, string> = {
-  "Implementasi board": "Review PR backend",
-};
-
-
 
 // Sample-phase stand-in for the signed-in user: who is looking at
 // the board decides whose pills may move.
@@ -780,7 +769,7 @@ function ServerBoardCanvas({ collabId }: { collabId: string }) {
         </p>
         <Link
           href="/tasks"
-          className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium text-ink"
+          className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink"
         >
           {t("planner.backToTasks")}
         </Link>
@@ -804,14 +793,14 @@ function ServerBoardCanvas({ collabId }: { collabId: string }) {
               await setPlannerEnabled(collabId, true);
               await load();
             }}
-            className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-on-accent"
+            className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-on-accent"
           >
             {t("planner.enableBtn")}
           </button>
         )}
         <Link
           href="/tasks"
-          className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium text-ink"
+          className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink"
         >
           {t("planner.backToTasks")}
         </Link>
@@ -926,13 +915,13 @@ function MigrateTeamBoard({
         <button
           type="button"
           onClick={() => setAttempt((n) => n + 1)}
-          className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-on-accent"
+          className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-on-accent"
         >
           {t("planner.collabsRetry")}
         </button>
         <Link
           href="/tasks"
-          className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium text-ink"
+          className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink"
         >
           {t("planner.backToTasks")}
         </Link>
@@ -989,7 +978,7 @@ function LocalBoardPage({ boardId }: { boardId: string }) {
         </p>
         <Link
           href="/tasks"
-          className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium text-ink"
+          className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink"
         >
           {t("planner.backToTasks")}
         </Link>
@@ -1010,7 +999,7 @@ function LocalBoardPage({ boardId }: { boardId: string }) {
         </p>
         <Link
           href="/tasks"
-          className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium text-ink"
+          className="rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink"
         >
           {t("planner.backToTasks")}
         </Link>
@@ -1129,9 +1118,9 @@ function BoardCanvas({
     })),
   );
   // Server mode: the board's members come from the API. When a
-  // re-fetch lands (failed push, shifted followers, live sync,
-  // month change), replace the local state with the server's
-  // version — it is the source of truth.
+  // re-fetch lands (failed push, live sync, month change),
+  // replace the local state with the server's version — it is
+  // the source of truth.
   const boardMembers = board.members;
   useEffect(() => {
     if (!server) return;
@@ -1334,27 +1323,13 @@ function BoardCanvas({
   };
 
   // Server mode: push one task change to the API after the
-  // optimistic local update. A move that shifted followers
-  // re-fetches so the followers land where the server put
-  // them; on failure the board re-fetches (reverting the
-  // change) with a warning toast. Local boards skip this.
+  // optimistic local update. On failure the board re-fetches
+  // (reverting the change) with a warning toast. Local boards
+  // skip this.
   const pushTask = async (taskId: string | undefined, patch: TaskUpdate) => {
     if (!server || !taskId) return;
     try {
-      const updated = await updatePlannerTask(
-        server.collabId,
-        taskId,
-        patch,
-      );
-      if (updated.shiftedTaskIds && updated.shiftedTaskIds.length > 0) {
-        showToast(
-          "ok",
-          t("planner.shiftedNotice", {
-            n: updated.shiftedTaskIds.length,
-          }),
-        );
-        await server.refresh();
-      }
+      await updatePlannerTask(server.collabId, taskId, patch);
     } catch {
       showToast("warn", t("planner.toastSyncFailed"));
       await server.refresh();
@@ -1764,37 +1739,6 @@ function BoardCanvas({
   // Block edits keystroke often; the server push is debounced so
   // a typing burst becomes one request.
   const blocksTimerRef = useRef<number | null>(null);
-  const changeDetailFollows = (leaderId: string | null) => {
-    if (!detail) return;
-    const leader = leaderId
-      ? members.flatMap((m) => m.tasks).find((tk) => tk.id === leaderId)
-      : undefined;
-    const task = members[detail.member]?.tasks.find(
-      (tk) => tk.title === detail.title,
-    );
-    setMembers((prev) =>
-      prev.map((m, i) =>
-        i !== detail.member
-          ? m
-          : {
-              ...m,
-              tasks: m.tasks.map((tk) =>
-                tk.title === detail.title
-                  ? {
-                      ...tk,
-                      follows: !!leaderId,
-                      followsTaskId: leaderId ?? undefined,
-                      followsTitle: leader?.title,
-                    }
-                  : tk,
-              ),
-            },
-      ),
-    );
-    void pushTask(task?.id, { followsTaskId: leaderId });
-    showToast("ok", t("planner.taskUpdated"));
-  };
-
   const updateDetailBlocks = (blocks: Block[]) => {
     if (!detail) return;
     const task = members[detail.member]?.tasks.find(
@@ -2331,7 +2275,7 @@ function BoardCanvas({
             <button
               type="button"
               onClick={() => setSwitchOpen((v) => !v)}
-              className="flex max-w-[240px] items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-sm text-ink"
+              className="flex max-w-[240px] items-center gap-2 rounded-md border border-line bg-surface px-4 py-2 text-sm text-ink"
             >
             <span className="truncate">{board.name}</span>
               <Icon name="chevron-down" size={14} />
@@ -2407,7 +2351,7 @@ function BoardCanvas({
           <button
             type="button"
             onClick={openAdd}
-            className="flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-medium text-on-accent"
+            className="flex items-center gap-1.5 rounded-md bg-accent px-4 py-2 text-sm font-medium text-on-accent"
           >
             <Icon name="plus" size={14} />
             {t("planner.addTask")}
@@ -2416,7 +2360,7 @@ function BoardCanvas({
             <button
               type="button"
               onClick={() => setConfirmDeleteBoard(true)}
-              className="flex items-center gap-1.5 rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium"
+              className="flex items-center gap-1.5 rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium"
               style={{ color: "#b3261e" }}
             >
               <Icon name="trash" size={14} />
@@ -2431,17 +2375,17 @@ function BoardCanvas({
         <button
           type="button"
           onClick={scrollToTodayWeek}
-          className="rounded-full border border-line bg-surface px-3.5 py-2 text-xs font-medium text-ink max-md:px-4 max-md:py-2.5 max-md:text-sm"
+          className="rounded-md border border-line bg-surface px-3.5 py-2 text-xs font-medium text-ink max-md:px-4 max-md:py-2.5 max-md:text-sm"
         >
           {t("planner.today")}
         </button>
         {onPrevMonth && onNextMonth && onTodayMonth && (
-          <div className="flex items-center gap-1 rounded-full border border-line bg-surface px-1 py-1">
+          <div className="flex items-center gap-1 rounded-md border border-line bg-surface px-1 py-1">
             <button
               type="button"
               onClick={onPrevMonth}
               aria-label={t("planner.prevMonth")}
-              className="flex h-7 w-7 items-center justify-center rounded-full text-ink hover:bg-active max-md:h-9 max-md:w-9"
+              className="flex h-7 w-7 items-center justify-center rounded-md text-ink hover:bg-active max-md:h-9 max-md:w-9"
             >
               <Icon name="chevron-left" size={16} />
             </button>
@@ -2456,7 +2400,7 @@ function BoardCanvas({
               type="button"
               onClick={onNextMonth}
               aria-label={t("planner.nextMonth")}
-              className="flex h-7 w-7 items-center justify-center rounded-full text-ink hover:bg-active max-md:h-9 max-md:w-9"
+              className="flex h-7 w-7 items-center justify-center rounded-md text-ink hover:bg-active max-md:h-9 max-md:w-9"
             >
               <Icon name="chevron-right" size={16} />
             </button>
@@ -3094,43 +3038,13 @@ function BoardCanvas({
                 <DetailRow icon="time" label={t("planner.duration")}>
                   {t("planner.daysCount").replace("{n}", String(detailSpan))}
                 </DetailRow>
-                {server ? (
-                  <DetailRow icon="link" label={t("planner.follows")}>
-                    <MenuSelect
-                      value={detailTask.followsTaskId ?? ""}
-                      disabled={!detailCanEdit}
-                      onChange={(v) =>
-                        changeDetailFollows(v === "" ? null : v)
-                      }
-                      options={[
-                        { value: "", label: t("planner.followsNone") },
-                        ...members
-                          .flatMap((m) => m.tasks)
-                          .filter(
-                            (tk) => tk.id && tk.id !== detailTask.id,
-                          )
-                          .map((tk) => ({
-                            value: tk.id as string,
-                            label: tk.title,
-                          })),
-                      ]}
-                    />
-                  </DetailRow>
-                ) : (
-                  detailTask.follows &&
-                  SAMPLE_FOLLOWS[detailTask.title] && (
-                    <DetailRow icon="link" label={t("planner.follows")}>
-                      {SAMPLE_FOLLOWS[detailTask.title]}
-                    </DetailRow>
-                  )
-                )}
               </div>
               <div className="mt-6 flex items-center justify-between gap-2">
                 <button
                   type="button"
                   disabled={!detailCanEdit}
                   onClick={toggleDetailDone}
-                  className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium ${
+                  className={`flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium ${
                     detailTask.done
                       ? "border border-line text-ink"
                       : "bg-accent text-on-accent"
@@ -3145,7 +3059,7 @@ function BoardCanvas({
                   <button
                     type="button"
                     onClick={() => setConfirmDelete(true)}
-                    className="flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-medium hover:bg-active"
+                    className="flex items-center gap-2 rounded-md border border-line px-4 py-2 text-sm font-medium hover:bg-active"
                     style={{ color: "#b3261e" }}
                   >
                     <Icon name="trash" size={15} />
@@ -3194,14 +3108,14 @@ function BoardCanvas({
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(false)}
-                  className="rounded-full border border-line px-4 py-2 text-sm font-medium text-ink"
+                  className="rounded-md border border-line px-4 py-2 text-sm font-medium text-ink"
                 >
                   {t("common.cancel")}
                 </button>
                 <button
                   type="button"
                   onClick={deleteDetailTask}
-                  className="rounded-full px-4 py-2 text-sm font-medium text-white"
+                  className="rounded-md px-4 py-2 text-sm font-medium text-white"
                   style={{ backgroundColor: "#b3261e" }}
                 >
                   {t("planner.deleteTask")}
@@ -3240,7 +3154,7 @@ function BoardCanvas({
                 <button
                   type="button"
                   onClick={() => setConfirmDeleteBoard(false)}
-                  className="rounded-full border border-line px-4 py-2 text-sm font-medium text-ink"
+                  className="rounded-md border border-line px-4 py-2 text-sm font-medium text-ink"
                 >
                   {t("common.cancel")}
                 </button>
@@ -3268,7 +3182,7 @@ function BoardCanvas({
                       rest.length > 0 ? `/tasks/${rest[0].id}` : "/tasks",
                     );
                   }}
-                  className="rounded-full px-4 py-2 text-sm font-medium text-white"
+                  className="rounded-md px-4 py-2 text-sm font-medium text-white"
                   style={{ backgroundColor: "#b3261e" }}
                 >
                   {t("planner.deleteBoard")}
@@ -3375,14 +3289,14 @@ function BoardCanvas({
                 <button
                   type="button"
                   onClick={() => setAddOpen(false)}
-                  className="rounded-full border border-line px-4 py-2 text-sm font-medium text-ink"
+                  className="rounded-md border border-line px-4 py-2 text-sm font-medium text-ink"
                 >
                   {t("common.cancel")}
                 </button>
                 <button
                   type="button"
                   onClick={submitAdd}
-                  className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-on-accent"
+                  className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-on-accent"
                 >
                   {t("planner.addTask")}
                 </button>

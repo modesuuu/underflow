@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { ApiError, SUSPENDED_NOTICE_KEY } from "@/lib/api-client";
 import {
@@ -22,7 +22,6 @@ import type { DictKey } from "@/lib/i18n/dictionary";
 
 export function LoginForm() {
   const { t } = useLanguage();
-  const router = useRouter();
   const searchParams = useSearchParams();
   const next = searchParams.get("next") || "/";
   const [username, setUsername] = useState("");
@@ -76,8 +75,9 @@ export function LoginForm() {
     }
     setSubmitting(true);
     try {
+      // No navigation here: RedirectIfAuthed owns the post-login
+      // redirect (login-burst Fix 2A) so the feed renders once.
       await login({ username, password });
-      router.replace(next);
     } catch (err) {
       if (err instanceof SuspendedAccountError) {
         // Suspended accounts get their own screen (reason + appeal),
@@ -202,7 +202,6 @@ export function LoginForm() {
         <span className="h-px flex-1 bg-line" aria-hidden="true" />
       </div>
       <GoogleButton
-        next={next}
         disabled={submitting}
         onSuspended={(info, idToken) =>
           setSuspended({ info, username: "", password: "", googleIdToken: idToken })

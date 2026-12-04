@@ -1125,8 +1125,12 @@ export function Sidebar() {
               mini ? "flex-col items-center gap-2" : "items-center gap-2",
             )}
           >
+            {/* prefetch={false}: the server render of /profile/me has
+                no token, so prefetching it 401s on every login — the
+                profile loads on click instead. */}
             <Link
               href="/profile/me"
+              prefetch={false}
               aria-label={t("nav.viewYourProfile")}
               className={clsx(
                 "group relative z-10 flex cursor-pointer items-center rounded-sm bg-surface p-1",

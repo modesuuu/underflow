@@ -43,7 +43,7 @@ export function AppealControl({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="rounded-full border border-line px-3 py-1 text-xs font-medium text-muted transition-colors hover:text-ink"
+        className="rounded-md border border-line px-3 py-1 text-xs font-medium text-muted transition-colors hover:text-ink"
       >
         {t("appeal.button")}
       </button>
@@ -82,7 +82,7 @@ export function AppealControl({
           type="button"
           onClick={submit}
           disabled={busy || message.trim().length < 3}
-          className="rounded-full bg-accent px-3.5 py-1.5 text-xs font-medium text-on-accent disabled:opacity-50"
+          className="rounded-md bg-accent px-3.5 py-1.5 text-xs font-medium text-on-accent disabled:opacity-50"
         >
           {busy ? t("auth.sending") : t("auth.sendAppeal")}
         </button>

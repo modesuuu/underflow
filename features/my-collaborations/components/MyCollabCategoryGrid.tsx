@@ -72,7 +72,7 @@ export function MyCollabCategoryGrid({
           <button
             type="button"
             onClick={clearAll}
-            className="pressable mt-2 cursor-pointer rounded-full bg-ink px-4 py-2 text-sm font-medium text-surface transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+            className="pressable mt-2 cursor-pointer rounded-md bg-ink px-4 py-2 text-sm font-medium text-surface transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
           >
             {t("mycollab.clearSearchBtn")}
           </button>

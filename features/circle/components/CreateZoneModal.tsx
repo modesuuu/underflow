@@ -164,14 +164,14 @@ export function CreateZoneModal({
               type="button"
               onClick={onClose}
               disabled={saving}
-              className="cursor-pointer rounded-full px-4 py-2 text-sm font-medium text-muted transition-colors hover:bg-bg hover:text-ink disabled:opacity-50"
+              className="cursor-pointer rounded-md px-4 py-2 text-sm font-medium text-muted transition-colors hover:bg-bg hover:text-ink disabled:opacity-50"
             >
               {t("common.cancel")}
             </button>
             <button
               type="submit"
               disabled={!canSubmit}
-              className="cursor-pointer rounded-full bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+              className="cursor-pointer rounded-md bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {saving ? t("circle.creating") : t("circle.createZone")}
             </button>

@@ -114,6 +114,28 @@ export function CollabDetailContent({ project }: CollabDetailContentProps) {
   const isOwnProject =
     sessionUser !== null && sessionUser.id === ownerPersonId;
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  // Double-click guard: the chat button stays disabled while the
+  // thread is being opened, so a second tap cannot fire a second
+  // POST /api/inbox/conversations.
+  const [chatBusy, setChatBusy] = useState(false);
+  const handleChatWithOwner = async () => {
+    if (chatBusy) return;
+    setChatBusy(true);
+    try {
+      await startDirectThread({
+        personId: ownerPersonId,
+        name: project.owner.name,
+        projectId: project.id,
+      });
+      router.push("/inbox");
+    } catch (err) {
+      toast.error(t("collab.couldntOpenChat"), {
+        description: backendErrorMessage(err),
+      });
+    } finally {
+      setChatBusy(false);
+    }
+  };
   // Authed refresh (client-side only: the server render has no token,
   // so the project prop carries no my_application). Fills in the
   // session user's application state + fresh seat counts.
@@ -162,7 +184,7 @@ export function CollabDetailContent({ project }: CollabDetailContentProps) {
             <button
               type="button"
               onClick={() => setReportFormOpen(true)}
-              className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <Icon name="flag" size={14} />
               {t("feed.reportCollab")}
@@ -173,7 +195,7 @@ export function CollabDetailContent({ project }: CollabDetailContentProps) {
               <button
                 type="button"
                 onClick={() => setEditOpen(true)}
-                className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 <Icon name="edit" size={14} />
                 {t("collab.editBtn")}
@@ -182,7 +204,7 @@ export function CollabDetailContent({ project }: CollabDetailContentProps) {
                 <button
                   type="button"
                   onClick={() => setConfirmingDelete(true)}
-                  className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-badge transition-colors hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-medium text-badge transition-colors hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   <Icon name="trash" size={14} />
                   {t("common.delete")}
@@ -275,21 +297,9 @@ export function CollabDetailContent({ project }: CollabDetailContentProps) {
           ) : (
             <button
               type="button"
-              onClick={async () => {
-                try {
-                  await startDirectThread({
-                    personId: ownerPersonId,
-                    name: project.owner.name,
-                    projectId: project.id,
-                  });
-                  router.push("/inbox");
-                } catch (err) {
-                  toast.error(t("collab.couldntOpenChat"), {
-                    description: backendErrorMessage(err),
-                  });
-                }
-              }}
-              className="flex cursor-pointer items-center gap-1 rounded-full bg-accent px-4 py-2 text-xs font-medium text-on-accent transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+              disabled={chatBusy}
+              onClick={() => void handleChatWithOwner()}
+              className="flex cursor-pointer items-center gap-1 rounded-md bg-accent px-4 py-2 text-xs font-medium text-on-accent transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Icon name="message-rounded" size={14} />
               {t("collab.chatWithOwner")}

@@ -31,6 +31,7 @@ export interface OwnedCollabsSnapshot {
 const SERVER_SNAPSHOT: OwnedCollabsSnapshot = { list: null, failed: false };
 let snapshot: OwnedCollabsSnapshot = SERVER_SNAPSHOT;
 let started = false;
+let pollTimer: number | null = null;
 const listeners = new Set<() => void>();
 
 function emit(): void {
@@ -39,6 +40,10 @@ function emit(): void {
 
 export async function refreshOwnedCollabs(): Promise<void> {
   const me = getSessionUser()?.id ?? null;
+  // No session (stale tab, logged out elsewhere): never fire the
+  // API call — without this, the 60s interval below 401s forever
+  // on a dead token. The snapshot is left untouched.
+  if (me === null) return;
   try {
     const projects = await getMyCollabProjects();
     snapshot = {
@@ -58,10 +63,18 @@ function subscribe(listener: () => void): () => void {
   if (!started) {
     started = true;
     void refreshOwnedCollabs();
-    window.setInterval(() => void refreshOwnedCollabs(), 60_000);
+    pollTimer = window.setInterval(() => void refreshOwnedCollabs(), 60_000);
   }
   return () => {
     listeners.delete(listener);
+    // Last listener gone (logout unmounts the sidebar): stop the
+    // interval instead of polling forever — the old code never
+    // cleared it, so a stale tab kept 401ing every 60s until closed.
+    if (listeners.size === 0 && pollTimer !== null) {
+      window.clearInterval(pollTimer);
+      pollTimer = null;
+      started = false;
+    }
   };
 }
 

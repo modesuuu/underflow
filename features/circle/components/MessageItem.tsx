@@ -482,7 +482,7 @@ export function MessageItem({
               rows={Math.min(6, Math.max(1, draft.split("\n").length))}
               maxLength={2000}
               aria-label={t("circle.editMessage")}
-              className="w-full resize-none rounded-xl border border-line bg-surface px-3 py-2 text-sm leading-relaxed text-ink focus:border-accent focus:outline-none"
+              className="w-full resize-none rounded-lg border border-line bg-surface px-3 py-2 text-sm leading-relaxed text-ink focus:border-accent focus:outline-none"
             />
             <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-subtle">
               <span>{t("circle.editHint")}</span>
@@ -491,7 +491,7 @@ export function MessageItem({
               <button
                 type="button"
                 onClick={() => setEditing(false)}
-                className="cursor-pointer rounded-full px-2.5 py-1 font-medium text-muted transition-colors hover:bg-bg hover:text-ink focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                className="cursor-pointer rounded-md px-2.5 py-1 font-medium text-muted transition-colors hover:bg-bg hover:text-ink focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
               >
                 {t("common.cancel")}
               </button>
@@ -499,7 +499,7 @@ export function MessageItem({
                 type="button"
                 disabled={savingEdit || draft.trim() === message.content}
                 onClick={() => void saveEdit()}
-                className="cursor-pointer rounded-full bg-accent px-3 py-1 font-medium text-on-accent transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                className="cursor-pointer rounded-md bg-accent px-3 py-1 font-medium text-on-accent transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {t("common.save")}
               </button>
@@ -659,7 +659,7 @@ export function MessageItem({
                 <button
                   type="button"
                   onClick={() => setWarnTarget(null)}
-                  className="w-full cursor-pointer rounded-full bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                  className="w-full cursor-pointer rounded-md bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
                 >
                   {t("circle.downloadWarningCancel")}
                 </button>
@@ -669,7 +669,7 @@ export function MessageItem({
                     void startDownload(warnTarget);
                     setWarnTarget(null);
                   }}
-                  className="w-full cursor-pointer rounded-full px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-bg focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                  className="w-full cursor-pointer rounded-md px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-bg focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
                 >
                   {t("circle.downloadWarningContinue")}
                 </button>
@@ -697,7 +697,7 @@ export function MessageItem({
               <p className="pt-1.5 text-sm leading-relaxed text-muted">
                 {t("circle.deleteMessageBody")}
               </p>
-              <div className="mt-3 rounded-xl bg-bg px-3 py-2">
+              <div className="mt-3 rounded-lg bg-bg px-3 py-2">
                 <p className="truncate text-sm font-medium text-ink">
                   {message.authorName}
                 </p>
@@ -715,7 +715,7 @@ export function MessageItem({
                   type="button"
                   disabled={deleting}
                   onClick={() => setConfirmingDelete(false)}
-                  className="cursor-pointer rounded-full bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:opacity-50"
+                  className="cursor-pointer rounded-md bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:opacity-50"
                 >
                   {t("common.cancel")}
                 </button>
@@ -723,7 +723,7 @@ export function MessageItem({
                   type="button"
                   disabled={deleting}
                   onClick={() => void confirmDelete()}
-                  className="cursor-pointer rounded-full px-4 py-2 text-sm font-semibold text-badge transition-colors hover:bg-badge/10 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:opacity-50"
+                  className="cursor-pointer rounded-md px-4 py-2 text-sm font-semibold text-badge transition-colors hover:bg-badge/10 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:opacity-50"
                 >
                   {t("common.delete")}
                 </button>

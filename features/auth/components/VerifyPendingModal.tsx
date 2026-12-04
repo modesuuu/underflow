@@ -67,7 +67,7 @@ export function VerifyPendingModal({
         role="dialog"
         aria-modal="true"
         aria-label={t("verify.pendingTitle")}
-        className="uf-modal-in w-full max-w-[420px] rounded-[24px] p-6 text-center sm:p-7"
+        className="uf-modal-in w-full max-w-[420px] rounded-lg p-6 text-center sm:p-7"
         style={{
           background: "var(--uf-surface)",
           boxShadow: "0 24px 60px rgba(10, 12, 10, 0.28)",

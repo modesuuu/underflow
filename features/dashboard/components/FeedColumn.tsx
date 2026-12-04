@@ -97,7 +97,7 @@ export function FeedColumn({
             type="button"
             onClick={showMore}
             disabled={loadingMore}
-            className="pressable cursor-pointer rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-medium text-ink transition-colors hover:border-ink/40 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:cursor-wait disabled:opacity-60"
+            className="pressable cursor-pointer rounded-md border border-line bg-surface px-5 py-2.5 text-sm font-medium text-ink transition-colors hover:border-ink/40 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:cursor-wait disabled:opacity-60"
           >
             {loadingMore
               ? t("feed.loadingEllipsis")

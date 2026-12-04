@@ -85,7 +85,7 @@ export default function AdminUsersPage() {
                 setExporting(false);
               }
             }}
-            className="order-last ml-auto cursor-pointer rounded-full border border-line bg-surface px-3 py-1.5 text-sm text-ink disabled:opacity-50"
+            className="order-last ml-auto cursor-pointer rounded-md border border-line bg-surface px-3 py-1.5 text-sm text-ink disabled:opacity-50"
           >
             {t("admin.exportCsv")}
           </button>

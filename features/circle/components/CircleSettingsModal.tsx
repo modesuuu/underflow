@@ -197,7 +197,7 @@ export function CircleSettingsModal({
                       type="button"
                       onClick={() => fileRef.current?.click()}
                       disabled={busy}
-                      className="cursor-pointer rounded-full border border-line px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-bg disabled:opacity-50"
+                      className="cursor-pointer rounded-md border border-line px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-bg disabled:opacity-50"
                     >
                       {uploading
                         ? t("circle.uploading")
@@ -208,7 +208,7 @@ export function CircleSettingsModal({
                         type="button"
                         onClick={() => setPhotoUrl(null)}
                         disabled={busy}
-                        className="cursor-pointer rounded-full px-4 py-2 text-sm font-medium text-muted transition-colors hover:bg-bg hover:text-ink disabled:opacity-50"
+                        className="cursor-pointer rounded-md px-4 py-2 text-sm font-medium text-muted transition-colors hover:bg-bg hover:text-ink disabled:opacity-50"
                       >
                         {t("circle.removePhoto")}
                       </button>
@@ -294,7 +294,7 @@ export function CircleSettingsModal({
                       type="button"
                       onClick={() => void remove()}
                       disabled={deleting}
-                      className="cursor-pointer rounded-full bg-error px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+                      className="cursor-pointer rounded-md bg-error px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
                     >
                       {deleting
                         ? t("circle.deleting")
@@ -304,7 +304,7 @@ export function CircleSettingsModal({
                       type="button"
                       onClick={() => setConfirming(false)}
                       disabled={deleting}
-                      className="cursor-pointer rounded-full px-4 py-2 text-sm font-medium text-muted transition-colors hover:bg-bg hover:text-ink disabled:opacity-50"
+                      className="cursor-pointer rounded-md px-4 py-2 text-sm font-medium text-muted transition-colors hover:bg-bg hover:text-ink disabled:opacity-50"
                     >
                       {t("common.cancel")}
                     </button>
@@ -313,7 +313,7 @@ export function CircleSettingsModal({
                   <button
                     type="button"
                     onClick={() => setConfirming(true)}
-                    className="mt-5 cursor-pointer rounded-full bg-error px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+                    className="mt-5 cursor-pointer rounded-md bg-error px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90"
                   >
                     {t("circle.deleteCircle")}
                   </button>
@@ -338,7 +338,7 @@ export function CircleSettingsModal({
               type="button"
               onClick={reset}
               disabled={busy}
-              className="cursor-pointer rounded-full px-3 py-1.5 text-sm font-medium text-muted transition-colors hover:bg-surface hover:text-ink disabled:opacity-50"
+              className="cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium text-muted transition-colors hover:bg-surface hover:text-ink disabled:opacity-50"
             >
               {t("circle.resetChanges")}
             </button>
@@ -346,7 +346,7 @@ export function CircleSettingsModal({
               type="button"
               onClick={() => void save()}
               disabled={busy || !nameValid}
-              className="cursor-pointer rounded-full bg-accent px-4 py-1.5 text-sm font-semibold text-on-accent transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+              className="cursor-pointer rounded-md bg-accent px-4 py-1.5 text-sm font-semibold text-on-accent transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {saving ? t("circle.saving") : t("circle.saveChanges")}
             </button>

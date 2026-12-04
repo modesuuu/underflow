@@ -24,7 +24,7 @@ export function CollabDetailError() {
       <button
         type="button"
         onClick={() => window.location.reload()}
-        className="pressable mt-1 cursor-pointer rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-ink/40 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+        className="pressable mt-1 cursor-pointer rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-ink/40 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
       >
         Retry
       </button>

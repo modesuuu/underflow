@@ -47,8 +47,8 @@ function MyCollabDetailLoadingBody() {
           <div className="h-6 w-24 rounded-full bg-bg" />
           <div className="h-10 w-2/3 rounded-lg bg-placeholder" />
           <div className="flex items-center gap-4">
-            <div className="h-3.5 w-28 rounded bg-placeholder" />
-            <div className="h-3.5 w-24 rounded bg-placeholder" />
+            <div className="h-3.5 w-28 rounded-sm bg-placeholder" />
+            <div className="h-3.5 w-24 rounded-sm bg-placeholder" />
           </div>
           <div className="grid h-[220px] grid-cols-2 grid-rows-2 gap-3 sm:h-[306px] sm:gap-5">
             {Array.from({ length: 4 }).map((_, i) => (
@@ -63,24 +63,24 @@ function MyCollabDetailLoadingBody() {
             <div className="flex items-center gap-3">
               <div className="size-[42px] shrink-0 rounded-full bg-placeholder" />
               <div className="flex flex-col gap-1.5">
-                <div className="h-3.5 w-28 rounded bg-placeholder" />
-                <div className="h-3 w-20 rounded bg-placeholder" />
+                <div className="h-3.5 w-28 rounded-sm bg-placeholder" />
+                <div className="h-3 w-20 rounded-sm bg-placeholder" />
               </div>
             </div>
             <div className="h-9 w-36 rounded-full bg-placeholder" />
           </div>
           <div className="flex flex-col gap-2">
-            <div className="h-5 w-44 rounded bg-placeholder" />
-            <div className="h-3 w-full rounded bg-placeholder" />
-            <div className="h-3 w-5/6 rounded bg-placeholder" />
-            <div className="h-3 w-2/3 rounded bg-placeholder" />
+            <div className="h-5 w-44 rounded-sm bg-placeholder" />
+            <div className="h-3 w-full rounded-sm bg-placeholder" />
+            <div className="h-3 w-5/6 rounded-sm bg-placeholder" />
+            <div className="h-3 w-2/3 rounded-sm bg-placeholder" />
           </div>
           <div className="flex flex-col gap-1.5">
-            <div className="h-4 w-48 rounded bg-placeholder" />
+            <div className="h-4 w-48 rounded-sm bg-placeholder" />
             {Array.from({ length: 3 }).map((_, i) => (
               <div key={i} className="flex items-center gap-2">
                 <div className="size-1.5 shrink-0 rounded-full bg-placeholder" />
-                <div className="h-3 w-3/4 rounded bg-placeholder" />
+                <div className="h-3 w-3/4 rounded-sm bg-placeholder" />
               </div>
             ))}
           </div>
@@ -88,7 +88,7 @@ function MyCollabDetailLoadingBody() {
 
         {/* 3. Skills */}
         <div className="flex flex-col gap-3">
-          <div className="h-5 w-28 rounded bg-placeholder" />
+          <div className="h-5 w-28 rounded-sm bg-placeholder" />
           <div className="flex flex-wrap gap-2">
             {Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="h-8 w-24 rounded-full bg-placeholder/60" />
@@ -99,10 +99,10 @@ function MyCollabDetailLoadingBody() {
         {/* 4. Team — filled members + open slot */}
         <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
-            <div className="h-5 w-16 rounded bg-placeholder" />
+            <div className="h-5 w-16 rounded-sm bg-placeholder" />
             <div className="flex items-center gap-1.5">
-              <div className="h-3.5 w-10 rounded bg-placeholder" />
-              <div className="size-5 rounded bg-placeholder" />
+              <div className="h-3.5 w-10 rounded-sm bg-placeholder" />
+              <div className="size-5 rounded-sm bg-placeholder" />
             </div>
           </div>
           <div className="flex flex-wrap gap-4">
@@ -110,8 +110,8 @@ function MyCollabDetailLoadingBody() {
               <div key={i} className="flex items-center gap-2">
                 <div className="size-[32px] shrink-0 rounded-full bg-placeholder" />
                 <div className="flex flex-col gap-1.5">
-                  <div className="h-3 w-24 rounded bg-placeholder" />
-                  <div className="h-2.5 w-16 rounded bg-placeholder" />
+                  <div className="h-3 w-24 rounded-sm bg-placeholder" />
+                  <div className="h-2.5 w-16 rounded-sm bg-placeholder" />
                 </div>
               </div>
             ))}

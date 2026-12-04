@@ -21,9 +21,11 @@ import {
   backendErrorMessage,
   completeCollabProject,
   deleteCollabProject,
+  kickCollabMember,
   reopenCollabProject,
   setMemberWorkStatus,
 } from "@/features/collaborations/api";
+import { KickMemberDialog } from "./KickMemberDialog";
 import { toast } from "sonner";
 import { useSessionUser } from "@/features/auth/store";
 import type { MyCollabProject } from "../types";
@@ -110,6 +112,7 @@ export function MyCollabDetailContent({
   const [editOpen, setEditOpen] = useState(false);
   const [progressBusy, setProgressBusy] = useState(false);
   const [memberMenuId, setMemberMenuId] = useState<string | null>(null);
+  const [kickTarget, setKickTarget] = useState<CollabMember | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const isOwner = sessionUser !== null && sessionUser.id === project.owner.id;
   // Create-later Circle (Phase 1): owners who skipped the group-space
@@ -222,10 +225,56 @@ export function MyCollabDetailContent({
     }
   };
 
+  /**
+   * Owner kicks a member: the backend removes them and delivers
+   * the message as a DM. The row leaves the list only after the
+   * call succeeds — on failure nothing changes, the dialog stays
+   * open with the message intact, and the toast carries the reason.
+   */
+  const handleKickMember = async (member: CollabMember, message: string) => {
+    try {
+      await kickCollabMember(project.id, member.id, message);
+      setProject((p) => ({
+        ...p,
+        slotsFilled: Math.max(0, p.slotsFilled - 1),
+        members: p.members.filter((m) => m.id !== member.id),
+      }));
+      setKickTarget(null);
+      toast.success(t("mycollab.memberKickedToast", { name: member.name }));
+    } catch (err) {
+      toast.error(t("mycollab.couldntKickMember"), {
+        description: backendErrorMessage(err),
+      });
+      throw err;
+    }
+  };
+
   const ownerPersonId = project.owner.id;
   const isOwnProject =
     sessionUser !== null && sessionUser.id === ownerPersonId;
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  // Double-click guard: the chat button stays disabled while the
+  // thread is being opened, so a second tap cannot fire a second
+  // POST /api/inbox/conversations.
+  const [chatBusy, setChatBusy] = useState(false);
+  const handleChatWithOwner = async () => {
+    if (chatBusy) return;
+    setChatBusy(true);
+    try {
+      await startDirectThread({
+        personId: ownerPersonId,
+        name: project.owner.name,
+        projectId: project.id,
+      });
+      router.push("/inbox");
+    } catch (err) {
+      toast.error(t("collab.couldntOpenChat"), {
+        description: backendErrorMessage(err),
+      });
+    } finally {
+      setChatBusy(false);
+    }
+  };
 
   const photos: Photo[] = project.photos.slice(0, 4).map((url, i) => ({
     id: `${project.id}-photo-${i + 1}`,
@@ -251,7 +300,7 @@ export function MyCollabDetailContent({
                     type="button"
                     disabled={progressBusy}
                     onClick={() => void handleReopenProject()}
-                    className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-60"
+                    className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <Icon name="refresh" size={14} />
                     {t("mycollab.reopenProject")}
@@ -261,7 +310,7 @@ export function MyCollabDetailContent({
                     type="button"
                     disabled={progressBusy}
                     onClick={() => void handleCompleteProject()}
-                    className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-60"
+                    className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <Icon name="check" size={14} />
                     {t("mycollab.completeProject")}
@@ -270,7 +319,7 @@ export function MyCollabDetailContent({
                 <button
                   type="button"
                   onClick={() => setEditOpen(true)}
-                  className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   <Icon name="edit" size={14} />
                   {t("collab.editBtn")}
@@ -279,7 +328,7 @@ export function MyCollabDetailContent({
                   <button
                     type="button"
                     onClick={() => setConfirmingDelete(true)}
-                    className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium text-badge transition-colors hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-medium text-badge transition-colors hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   >
                     <Icon name="trash" size={14} />
                     {t("common.delete")}
@@ -356,21 +405,9 @@ export function MyCollabDetailContent({
             ) : (
               <button
                 type="button"
-                onClick={async () => {
-                  try {
-                    await startDirectThread({
-                      personId: ownerPersonId,
-                      name: project.owner.name,
-                      projectId: project.id,
-                    });
-                    router.push("/inbox");
-                  } catch (err) {
-                    toast.error(t("collab.couldntOpenChat"), {
-                      description: backendErrorMessage(err),
-                    });
-                  }
-                }}
-                className="flex cursor-pointer items-center gap-1 rounded-full bg-accent px-4 py-2 text-xs font-medium text-on-accent transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                disabled={chatBusy}
+                onClick={() => void handleChatWithOwner()}
+                className="flex cursor-pointer items-center gap-1 rounded-md bg-accent px-4 py-2 text-xs font-medium text-on-accent transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <Icon name="message-rounded" size={14} />
                 {t("collab.chatWithOwner")}
@@ -496,6 +533,22 @@ export function MyCollabDetailContent({
                                 )}
                               </button>
                             ))}
+                            {member.id !== project.owner.id && (
+                              <>
+                                <div className="my-1 border-t border-line" />
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setMemberMenuId(null);
+                                    setKickTarget(member);
+                                  }}
+                                  className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm text-badge transition-colors hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                                >
+                                  <Icon name="user-x" size={14} />
+                                  {t("mycollab.kickMember")}
+                                </button>
+                              </>
+                            )}
                           </div>
                         </>
                       )}
@@ -595,6 +648,13 @@ export function MyCollabDetailContent({
             void handleDeleteProject();
           }}
           onCancel={() => setConfirmingDelete(false)}
+        />
+      )}
+      {kickTarget && (
+        <KickMemberDialog
+          memberName={kickTarget.name}
+          onCancel={() => setKickTarget(null)}
+          onSubmit={(message) => handleKickMember(kickTarget, message)}
         />
       )}
     </>

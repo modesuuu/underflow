@@ -167,7 +167,7 @@ export function SignupForm() {
         {t("auth.orContinueWith")}
         <span className="h-px flex-1 bg-line" aria-hidden="true" />
       </div>
-      <GoogleButton next={next} disabled={submitting} />
+      <GoogleButton disabled={submitting} />
       <p className="text-center text-xs text-subtle">
         {t("auth.googleAgreePrefix")}{" "}
         <Link href="/terms" className="underline underline-offset-2">

@@ -102,7 +102,7 @@ export function ProfileRail({
       {isOwn && (
         <Link
           href="/settings/profile"
-          className="rounded-full bg-accent px-4 py-2 text-center text-sm font-medium text-on-accent transition-opacity hover:opacity-90"
+          className="rounded-md bg-accent px-4 py-2 text-center text-sm font-medium text-on-accent transition-opacity hover:opacity-90"
         >
           {t("profile.editProfile")}
         </Link>

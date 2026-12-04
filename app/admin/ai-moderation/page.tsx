@@ -39,7 +39,7 @@ const SELECT_CLASS =
   "cursor-pointer rounded-full border border-line bg-surface px-3 py-1.5 text-sm text-ink";
 
 const BTN =
-  "cursor-pointer rounded-full border border-line bg-surface px-3 py-1 text-sm text-ink disabled:cursor-default disabled:opacity-40";
+  "cursor-pointer rounded-md border border-line bg-surface px-3 py-1 text-sm text-ink disabled:cursor-default disabled:opacity-40";
 
 const DECISION_LABEL: Record<string, DictKey> = {
   remove: "admin.aiDecRemove",

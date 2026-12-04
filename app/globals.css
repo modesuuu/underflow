@@ -67,10 +67,9 @@
   --radius-lg: var(--uf-radius-lg);
   --radius-xl: var(--uf-radius-xl);
   /* Surfaces are lg (12px) by system: 2xl aliases to it so the
-     utility can never drift off-token again. 3xl stays 24px for
-     the profile hero cards (user spec). */
+     utility can never drift off-token again. 3xl stays 28px
+     (Astryx page radius, var(--uf-radius-xl)). */
   --radius-2xl: var(--uf-radius-lg);
-  /* Profile hero cards take Astryx's page radius (28px). */
   --radius-3xl: var(--uf-radius-xl);
   --radius-pill: var(--uf-radius-pill);
 }
@@ -446,7 +445,7 @@ html.theme-anim *::after {
 }
 *::-webkit-scrollbar-thumb {
   background: var(--uf-placeholder);
-  border-radius: 8px;
+  border-radius: 6px;
 }
 *::-webkit-scrollbar-thumb:hover {
   background: var(--uf-subtle);

@@ -126,7 +126,7 @@ export default function AdminUserDetailPage() {
           <button
             type="button"
             onClick={() => setAttempt((n) => n + 1)}
-            className="mt-3 cursor-pointer rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-on-accent"
+            className="mt-3 cursor-pointer rounded-md bg-accent px-4 py-1.5 text-sm font-medium text-on-accent"
           >
             {t("common.retry")}
           </button>
@@ -193,7 +193,7 @@ export default function AdminUserDetailPage() {
                       targetLabel: `@${data.user.username} (${data.user.email})`,
                     })
                   }
-                  className="cursor-pointer rounded-full px-4 py-1.5 text-sm font-medium text-white"
+                  className="cursor-pointer rounded-md px-4 py-1.5 text-sm font-medium text-white"
                   style={{ background: "var(--color-error, #c9303a)" }}
                 >
                   {viewer.role === "super_admin"
@@ -211,7 +211,7 @@ export default function AdminUserDetailPage() {
                       targetLabel: `@${data.user.username} (${data.user.email})`,
                     })
                   }
-                  className="cursor-pointer rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-on-accent"
+                  className="cursor-pointer rounded-md bg-accent px-4 py-1.5 text-sm font-medium text-on-accent"
                 >
                   {t("admin.formUnsuspendSuper")}
                 </button>

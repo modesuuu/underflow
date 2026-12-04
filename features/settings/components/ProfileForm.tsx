@@ -420,7 +420,7 @@ export function ProfileForm() {
                 type="button"
                 disabled={removing}
                 onClick={() => void handleRemoveSkill(confirming)}
-                className="pressable cursor-pointer rounded-full bg-error px-3 py-1 text-[13px] font-medium text-white disabled:opacity-60"
+                className="pressable cursor-pointer rounded-md bg-error px-3 py-1 text-[13px] font-medium text-white disabled:opacity-60"
               >
                 {removing ? t("settings.profile.removing") : t("settings.profile.remove")}
               </button>
@@ -428,7 +428,7 @@ export function ProfileForm() {
                 type="button"
                 disabled={removing}
                 onClick={() => setConfirmRemoveId(null)}
-                className="pressable cursor-pointer rounded-full px-3 py-1 text-[13px] font-medium text-muted hover:text-ink"
+                className="pressable cursor-pointer rounded-md px-3 py-1 text-[13px] font-medium text-muted hover:text-ink"
               >
                 {t("common.cancel")}
               </button>

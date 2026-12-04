@@ -111,8 +111,12 @@ export function PostCard({ post }: { post: Post }) {
     <article className={`flex flex-col gap-4 ${CARD_CHROME}`}>
       {/* Byline — the author links to their profile */}
       <div className="flex items-center justify-between">
+        {/* prefetch={false}: prefetching every visible author fires
+            GET /api/users/:id per author on every feed load — the
+            profile loads on click instead. */}
         <Link
           href={`/profile/${post.author.id}`}
+          prefetch={false}
           className="group flex items-center gap-2.5"
           aria-label={t("feed.viewProfile", { name: post.author.name })}
         >

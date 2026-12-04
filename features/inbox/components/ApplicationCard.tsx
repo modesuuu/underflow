@@ -59,14 +59,14 @@ export function ApplicationCard({
             <button
               type="button"
               onClick={() => onResolve("declined")}
-              className="flex-1 cursor-pointer rounded-full border border-line bg-surface py-2 text-sm font-medium text-ink transition-colors hover:bg-bg"
+              className="flex-1 cursor-pointer rounded-md border border-line bg-surface py-2 text-sm font-medium text-ink transition-colors hover:bg-bg"
             >
               {t("inbox.decline")}
             </button>
             <button
               type="button"
               onClick={() => onResolve("accepted")}
-              className="flex-1 cursor-pointer rounded-full bg-accent py-2 text-sm font-medium text-on-accent transition-opacity hover:opacity-85"
+              className="flex-1 cursor-pointer rounded-md bg-accent py-2 text-sm font-medium text-on-accent transition-opacity hover:opacity-85"
             >
               {t("inbox.accept")}
             </button>

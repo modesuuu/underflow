@@ -195,7 +195,7 @@ export function ModerationForm({
           <button
             type="button"
             onClick={onClose}
-            className="cursor-pointer rounded-full border border-line bg-surface px-4 py-1.5 text-sm"
+            className="cursor-pointer rounded-md border border-line bg-surface px-4 py-1.5 text-sm"
           >
             {t("common.cancel")}
           </button>
@@ -203,7 +203,7 @@ export function ModerationForm({
             type="button"
             onClick={submit}
             disabled={!reasonOk || submitting}
-            className="cursor-pointer rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-on-accent disabled:cursor-default disabled:opacity-40"
+            className="cursor-pointer rounded-md bg-accent px-4 py-1.5 text-sm font-medium text-on-accent disabled:cursor-default disabled:opacity-40"
           >
             {submitting
               ? t("admin.working")

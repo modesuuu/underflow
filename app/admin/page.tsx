@@ -480,7 +480,7 @@ export default function AdminOverviewPage() {
         <button
           type="button"
           onClick={refreshOverview}
-          className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-1.5 text-[13px] font-medium transition-colors hover:bg-[var(--uf-bg)]"
+          className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-3.5 py-1.5 text-[13px] font-medium transition-colors hover:bg-[var(--uf-bg)]"
         >
           <Icon name="rotate-right" size={14} />
           {t("admin.refresh")}

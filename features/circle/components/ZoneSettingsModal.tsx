@@ -266,7 +266,7 @@ export function ZoneSettingsModal({
                   type="button"
                   onClick={() => void remove()}
                   disabled={!canDelete || deleting}
-                  className="mt-5 cursor-pointer rounded-full bg-error px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="mt-5 cursor-pointer rounded-md bg-error px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {deleting ? t("circle.deleting") : t("circle.deleteZone")}
                 </button>
@@ -290,7 +290,7 @@ export function ZoneSettingsModal({
               type="button"
               onClick={reset}
               disabled={saving}
-              className="cursor-pointer rounded-full px-3 py-1.5 text-sm font-medium text-muted transition-colors hover:bg-surface hover:text-ink disabled:opacity-50"
+              className="cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium text-muted transition-colors hover:bg-surface hover:text-ink disabled:opacity-50"
             >
               {t("circle.resetChanges")}
             </button>
@@ -298,7 +298,7 @@ export function ZoneSettingsModal({
               type="button"
               onClick={() => void save()}
               disabled={saving || !nameValid}
-              className="cursor-pointer rounded-full bg-accent px-4 py-1.5 text-sm font-semibold text-on-accent transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+              className="cursor-pointer rounded-md bg-accent px-4 py-1.5 text-sm font-semibold text-on-accent transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {saving ? t("circle.saving") : t("circle.saveChanges")}
             </button>

@@ -219,7 +219,7 @@ export function CollabGrid({ initial, clientList, gridClassName }: CollabGridPro
             type="button"
             onClick={() => loadFirstPage(query, sortKey)}
             disabled={loadingPage}
-            className="pressable mt-1 cursor-pointer rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-ink/40 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:cursor-wait disabled:opacity-60"
+            className="pressable mt-1 cursor-pointer rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-ink/40 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:cursor-wait disabled:opacity-60"
           >
             {loadingPage ? t("collab.retrying") : t("common.retry")}
           </button>
@@ -239,7 +239,7 @@ export function CollabGrid({ initial, clientList, gridClassName }: CollabGridPro
           <button
             type="button"
             onClick={clearAll}
-            className="pressable mt-1 cursor-pointer rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-ink/40 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+            className="pressable mt-1 cursor-pointer rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-ink/40 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
           >
             {t("collab.clearSearchFilters")}
           </button>
@@ -272,7 +272,7 @@ export function CollabGrid({ initial, clientList, gridClassName }: CollabGridPro
               <button
                 type="button"
                 onClick={showMore}
-                className="pressable cursor-pointer rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-medium text-ink transition-colors hover:border-ink/40 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                className="pressable cursor-pointer rounded-md border border-line bg-surface px-5 py-2.5 text-sm font-medium text-ink transition-colors hover:border-ink/40 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
               >
                 {t("modal.tryAgain")}
               </button>
@@ -284,7 +284,7 @@ export function CollabGrid({ initial, clientList, gridClassName }: CollabGridPro
                 type="button"
                 onClick={showMore}
                 disabled={loadingMore}
-                className="pressable cursor-pointer rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-medium text-ink transition-colors hover:border-ink/40 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:cursor-wait disabled:opacity-60"
+                className="pressable cursor-pointer rounded-md border border-line bg-surface px-5 py-2.5 text-sm font-medium text-ink transition-colors hover:border-ink/40 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:cursor-wait disabled:opacity-60"
               >
                 {loadingMore
                   ? t("collab.loadingEllipsis")

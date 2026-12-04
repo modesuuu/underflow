@@ -70,7 +70,7 @@ export function ReportForm({
           type="button"
           onClick={handleSubmit}
           disabled={!canSubmit}
-          className="cursor-pointer rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-on-accent disabled:opacity-50"
+          className="cursor-pointer rounded-md bg-accent px-4 py-1.5 text-sm font-medium text-on-accent disabled:opacity-50"
         >
           {sending ? t("common.sending") : t("report.submitReport")}
         </button>

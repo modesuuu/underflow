@@ -19,7 +19,7 @@ export function PostButton() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex cursor-pointer items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-on-accent transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+        className="flex cursor-pointer items-center gap-1.5 rounded-md bg-accent px-4 py-2 text-on-accent transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
       >
         <Icon name="plus" size={16} />
         <span className="text-sm font-medium">{t("feed.postSomething")}</span>

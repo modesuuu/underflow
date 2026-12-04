@@ -110,7 +110,7 @@ export function SearchExplorer() {
                     <Link
                       key={user.id}
                       href={`/profile/${user.id}`}
-                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-surface focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                      className="flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-surface focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
                     >
                       <Avatar
                         src={user.photo ?? undefined}
@@ -140,7 +140,7 @@ export function SearchExplorer() {
                     <Link
                       key={project.id}
                       href={`/collaborations/${project.id}`}
-                      className="block rounded-xl px-3 py-2.5 transition-colors hover:bg-surface focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                      className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-surface focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
                     >
                       <span className="block truncate text-sm font-medium text-ink">
                         {project.title}
@@ -164,7 +164,7 @@ export function SearchExplorer() {
                     <Link
                       key={skill.id}
                       href={`/collaborations?q=${encodeURIComponent(skill.skill_name)}`}
-                      className="block rounded-xl px-3 py-2.5 transition-colors hover:bg-surface focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+                      className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-surface focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
                     >
                       <span className="text-sm font-medium text-ink">{skill.skill_name}</span>
                     </Link>
