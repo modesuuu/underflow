@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@astryxdesign/core/Button";
 import { signInWithGoogle, SuspendedAccountError, type SuspendedInfo } from "../api";
@@ -37,24 +36,22 @@ function GoogleMark({ className }: { className?: string }) {
  * account; see signInWithGoogle for the backend TODO.
  */
 export function GoogleButton({
-  next,
   disabled,
   onSuspended,
 }: {
-  next: string;
   disabled?: boolean;
   onSuspended?: (info: SuspendedInfo, idToken: string) => void;
 }) {
   const { t } = useLanguage();
-  const router = useRouter();
   const [busy, setBusy] = useState(false);
 
   const run = async () => {
     if (busy || disabled) return;
     setBusy(true);
     try {
+      // No navigation here: RedirectIfAuthed owns the post-login
+      // redirect (login-burst Fix 2A) so the feed renders once.
       await signInWithGoogle();
-      router.replace(next);
     } catch (err) {
       if (err instanceof SuspendedAccountError && onSuspended) {
         onSuspended(err.suspended, err.googleIdToken ?? "");

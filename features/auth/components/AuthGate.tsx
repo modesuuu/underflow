@@ -70,8 +70,21 @@ export function RedirectIfAuthed({ children }: { children: ReactNode }) {
     setReady(true);
   }, []);
 
+  // Single owner of the post-login redirect (login-burst Fix 2A):
+  // LoginForm and GoogleButton no longer navigate themselves, so
+  // the feed renders once instead of twice. The ?next= deep link
+  // survives here; anything but a same-origin path falls back to
+  // "/". The param is read from window.location.search (not
+  // useSearchParams) because this gate sits outside the Suspense
+  // boundary on /login and /signup.
   useEffect(() => {
-    if (ready && authed) router.replace("/");
+    if (ready && authed) {
+      const next =
+        new URLSearchParams(window.location.search).get("next") ?? "/";
+      router.replace(
+        next.startsWith("/") && !next.startsWith("//") ? next : "/",
+      );
+    }
   }, [ready, authed, router]);
 
   if (!ready || authed) return null;
