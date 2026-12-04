@@ -110,8 +110,9 @@ export const FEED_PAGE_SIZE = 10;
  * One page of the feed (audit P0, 2026-11-14): GET /api/posts now
  * accepts page/limit and answers with pagination metadata, so the
  * feed page no longer downloads every post at once. The legacy
- * getDashboardPosts() above stays for the hydrator/poller/profile,
- * which genuinely need the whole list.
+ * getDashboardPosts() above stays for the hydrator (off-feed pages)
+ * and profile, which genuinely need the whole list; the poller now
+ * reuses this page (login-burst Fix 2B).
  */
 export async function getFeedPage(page: number, limit: number = FEED_PAGE_SIZE): Promise<FeedPage> {
   if (!isApiConfigured()) {

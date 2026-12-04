@@ -9,7 +9,8 @@ import {
   refreshSessionToken,
   type ApiEnvelope,
 } from "@/lib/api-client";
-import { getDashboardPosts } from "../api";
+import { getFeedPage } from "../api";
+import { shouldSkipAuthedRefetch } from "../live-poller-utils";
 import { syncLikeCount } from "../like-store";
 import { setCommentCount } from "../comment-count-store";
 import {
@@ -55,7 +56,7 @@ import type { BackendInboxMessage } from "@/features/inbox/api";
  * Reconnects with exponential backoff (1s, 2s, 4s, 8s, 16s, max 30s).
  *
  * FALLBACK: while the socket is not connected (failed / reconnecting),
- * the 5s polling loop runs (getNotifications + getDashboardPosts on
+ * the 5s polling loop runs (getNotifications + getFeedPage(1) on
  * feed-ish pages), so nothing is ever lost if the WS server is down.
  * When the socket reconnects, polling stops and one fresh fetch runs
  * to catch anything that arrived during the gap.
@@ -207,6 +208,7 @@ export function LivePoller() {
     let backoffIdx = 0;
     let reconnectTimer: number | null = null;
     let pollTimer: number | null = null;
+    let lastFetchAllAt = 0;
 
     const isFeedPage = () => {
       const p = pathnameRef.current;
@@ -224,7 +226,12 @@ export function LivePoller() {
     const fetchPostStats = async () => {
       if (!isFeedPage()) return; // only where the counts are visible
       try {
-        const posts = await getDashboardPosts();
+        // Paginated reuse (login-burst Fix 2B): the feed already
+        // loaded these same 10 posts with the token — re-fetching
+        // the whole unpaginated list every 5s duplicated the login
+        // burst. The like-store is a no-op for posts outside the
+        // visible page, so syncing only page 1 loses nothing.
+        const { posts } = await getFeedPage(1);
         if (stopped) return;
         for (const post of posts) {
           syncLikeCount(post.id, post.likes);
@@ -235,6 +242,9 @@ export function LivePoller() {
       }
     };
     const fetchAll = () => {
+      // Stamp the run so the WS `authed` handler can skip its
+      // refetch when the mount fetch just ran (login-burst Fix 2B).
+      lastFetchAllAt = Date.now();
       void fetchNotifications();
       void fetchPostStats();
       void refreshConversations();
@@ -308,11 +318,15 @@ export function LivePoller() {
         if (!msg || typeof msg.type !== "string") return;
 
         if (msg.type === "authed") {
-          // WS is live: stop polling, one fresh fetch to catch the gap.
+          // WS is live: stop polling, one fresh fetch to catch the
+          // gap — unless fetchAll just ran (login-burst Fix 2B: the
+          // mount fetch and this refetch raced within milliseconds
+          // at login, downloading everything twice).
           authed = true;
           backoffIdx = 0;
           stopPolling();
-          fetchAll();
+          if (!shouldSkipAuthedRefetch(lastFetchAllAt, Date.now()))
+            fetchAll();
           return;
         }
         if (msg.type === "notification") {

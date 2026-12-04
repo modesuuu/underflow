@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { useSessionUser } from "@/features/auth/store";
-import { getDashboardPosts } from "../api";
+import { getDashboardPosts, getFeedPage } from "../api";
 import { syncLikeCount, syncLiked } from "../like-store";
 
 /**
@@ -23,17 +24,27 @@ import { syncLikeCount, syncLiked } from "../like-store";
  * in. It runs once per mount and again when the session user changes
  * (login / logout / switch account). The syncs are no-ops when the value
  * is unchanged, so a repeated run is harmless.
+ *
+ * Page-aware (login-burst Fix 2B): on the feed ("/") it hydrates only
+ * the 10 visible posts from the paginated feed — the like-store ignores
+ * unseeded keys, so posts outside page 1 were never hydrated anyway.
+ * Elsewhere (profile posts, detail) the visible posts are not the
+ * feed's page 1, so it keeps the full unpaginated list there.
  */
 export function LikeHydrator() {
   const user = useSessionUser();
   const userId = user?.id ?? null;
+  const pathname = usePathname();
 
   useEffect(() => {
     if (!userId) return;
     let cancelled = false;
     (async () => {
       try {
-        const posts = await getDashboardPosts();
+        const posts =
+          pathname === "/"
+            ? (await getFeedPage(1)).posts
+            : await getDashboardPosts();
         if (cancelled) return;
         for (const post of posts) {
           syncLiked(post.id, post.liked);
@@ -46,7 +57,7 @@ export function LikeHydrator() {
     return () => {
       cancelled = true;
     };
-  }, [userId]);
+  }, [userId, pathname]);
 
   return null;
 }
