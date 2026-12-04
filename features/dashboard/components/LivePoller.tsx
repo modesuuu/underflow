@@ -84,87 +84,105 @@ export function LivePoller() {
   const isAuthedRef = useRef(isAuthed);
   isAuthedRef.current = isAuthed;
 
-  // One-time backfill: sessions saved before AuthUser gained `photo`
-  // have no avatar. When logged in and the photo is missing, fetch
-  // the profile once and store the photo in the session so the
-  // comment avatars (and anything else reading CURRENT_USER.photo)
-  // show it. Best-effort — a failure never crashes the page, and
-  // the next login retries (the guard resets on logout).
-  const photoRefreshDone = useRef(false);
+  // One-time profile backfill: the five old one-shot effects (photo,
+  // display name, email-verified flag, role, theme) each fetched the
+  // whole profile to patch one missing session field — 3 fetches per
+  // login. Now a single GET /api/profiles/me per mount, and every
+  // field is derived from that one response with its own skip
+  // condition preserved. The theme PUT stays conditional (only when
+  // the account has no theme): it must never fire unconditionally.
+  // Best-effort — a failure never crashes the page; the fetch
+  // retries (the theme effect's old retry loop) while the backend
+  // is unreachable, and the guard resets on logout so the next
+  // login retries.
+  const profileBackfillDone = useRef(false);
   useEffect(() => {
     if (!isAuthed) {
-      photoRefreshDone.current = false;
+      profileBackfillDone.current = false;
       return;
     }
-    if (photoRefreshDone.current) return;
-    if (getSessionUser()?.photo) {
-      photoRefreshDone.current = true;
-      return;
-    }
-    photoRefreshDone.current = true;
+    if (profileBackfillDone.current) return;
+    // Mark done up front (the old photo/name/verify/role effects
+    // did the same): under StrictMode the effect runs twice in dev,
+    // and this keeps the second run from firing a duplicate fetch.
+    // The retry loop below still covers a backend that is briefly
+    // unreachable.
+    profileBackfillDone.current = true;
+    let cancelled = false;
     (async () => {
-      try {
-        const res = await apiFetch<ApiEnvelope<{ photo_profile_url?: string | null }>>("/api/profiles/me");
-        const url = res.data?.photo_profile_url;
-        const sess = getSession();
-        if (!url || !sess) return;
-        setSession({ ...sess, user: { ...sess.user, photo: url } });
-      } catch {
-        // Best-effort: the avatar keeps its initials fallback.
+      for (let attempt = 0; attempt < 5 && !cancelled; attempt++) {
+        if (attempt > 0) {
+          await new Promise((r) => setTimeout(r, attempt * 2000));
+        }
+        try {
+          const res = await apiFetch<
+            ApiEnvelope<{
+              photo_profile_url?: string | null;
+              full_name?: string | null;
+              email_verified?: boolean;
+              role?: string | null;
+              theme_mode?: string | null;
+            }>
+          >("/api/profiles/me");
+          const data = res.data ?? {};
+          const sess = getSession();
+          if (!sess) return;
+          const user = sess.user;
+          const patch: Partial<typeof user> = {};
+          // Photo: only when the session has none and the profile has one.
+          if (!user.photo && data.photo_profile_url) {
+            patch.photo = data.photo_profile_url;
+          }
+          // Display name: only while the session name still equals the
+          // username (old sessions saved before display names).
+          const fullName = data.full_name?.trim();
+          if (fullName && user.name === user.username) {
+            patch.name = fullName;
+          }
+          // Email-verified flag: only while still unknown.
+          if (
+            user.emailVerified === undefined &&
+            typeof data.email_verified === "boolean"
+          ) {
+            patch.emailVerified = data.email_verified;
+          }
+          // Role: only when the session has none.
+          if (!user.role && data.role) {
+            patch.role = data.role as "user" | "monitor" | "super_admin";
+          }
+          if (Object.keys(patch).length > 0) {
+            setSession({ ...sess, user: { ...user, ...patch } });
+          }
+          // Theme sync (2026-11-18): the account carries the theme
+          // mode so it follows the user across origins, browsers,
+          // and devices (localStorage alone is per-origin and looked
+          // like the choice was never saved). Account value wins
+          // when present; a local-only choice is pushed up once.
+          const accountMode = data.theme_mode;
+          const local = localStorage.getItem("uf-theme-mode");
+          const isMode = (v: string | null | undefined): v is ThemeMode =>
+            v === "light" || v === "dark" || v === "system";
+          if (isMode(accountMode)) {
+            if (local !== accountMode) {
+              localStorage.setItem("uf-theme-mode", accountMode);
+              applyThemeMode(accountMode);
+            }
+          } else if (isMode(local)) {
+            await apiFetch("/api/profiles/me", {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ theme_mode: local }),
+            });
+          }
+          return;
+        } catch {
+          // Backend not answering yet: back off and retry.
+        }
       }
     })();
-  }, [isAuthed]);
-
-  // Display-name backfill: sessions saved before display names
-  // were wired carry the username as their name. While the session
-  // name still equals the username, pick the editable profile
-  // full_name up from /api/profiles/me once per mount — the same
-  // source the photo and role backfills use. New logins get the
-  // name straight from the login response.
-  const nameRefreshDone = useRef(false);
-  useEffect(() => {
-    if (!isAuthed || nameRefreshDone.current) return;
-    const current = getSessionUser();
-    if (!current || current.name !== current.username) {
-      nameRefreshDone.current = true;
-      return;
-    }
-    nameRefreshDone.current = true;
-    (async () => {
-      try {
-        const res = await apiFetch<ApiEnvelope<{ full_name?: string | null }>>("/api/profiles/me");
-        const fullName = res.data?.full_name?.trim();
-        const sess = getSession();
-        if (!fullName || !sess) return;
-        setSession({ ...sess, user: { ...sess.user, name: fullName } });
-      } catch {
-        // Best-effort: the username keeps showing as the name.
-      }
-    })();
-  }, [isAuthed]);
-
-  // Email-verification backfill: sessions saved before verification
-  // existed learn the flag from /api/profiles/me so the reminder
-  // banner shows (or stays hidden) correctly. One shot per mount,
-  // and only while the flag is still unknown.
-  const verifyRefreshDone = useRef(false);
-  useEffect(() => {
-    if (!isAuthed || verifyRefreshDone.current) return;
-    if (getSessionUser()?.emailVerified !== undefined) {
-      verifyRefreshDone.current = true;
-      return;
-    }
-    verifyRefreshDone.current = true;
-    (async () => {
-      try {
-        const res = await apiFetch<ApiEnvelope<{ email_verified?: boolean }>>("/api/profiles/me");
-        const sess = getSession();
-        if (!sess || typeof res.data?.email_verified !== "boolean") return;
-        setSession({ ...sess, user: { ...sess.user, emailVerified: res.data.email_verified } });
-      } catch {
-        // Best-effort: the banner simply stays hidden this session.
-      }
-    })();
+    return () => {
+      cancelled = true;
+    };
   }, [isAuthed]);
 
   // Token refresh (audit P0, 2026-11-14): when the session token
@@ -181,88 +199,6 @@ export function LivePoller() {
     void refreshSessionToken();
   }, [isAuthed]);
 
-  // Role backfill: sessions saved before roles existed pick the
-  // role up from /api/profiles/me so the sidebar can show the
-  // Admin entry (spec-admin.md §2). One shot per mount.
-  const roleRefreshDone = useRef(false);
-  useEffect(() => {
-    if (!isAuthed || roleRefreshDone.current) return;
-    if (getSessionUser()?.role) {
-      roleRefreshDone.current = true;
-      return;
-    }
-    roleRefreshDone.current = true;
-    (async () => {
-      try {
-        const res = await apiFetch<ApiEnvelope<{ role?: string | null }>>(
-          "/api/profiles/me"
-        );
-        const role = res.data?.role;
-        const sess = getSession();
-        if (!role || !sess) return;
-        setSession({
-          ...sess,
-          user: {
-            ...sess.user,
-            role: role as "user" | "monitor" | "super_admin",
-          },
-        });
-      } catch {
-        // Best-effort: no Admin entry until the next login.
-      }
-    })();
-  }, [isAuthed]);
-
-  // Theme sync (2026-11-18): the account carries the theme mode so
-  // it follows the user across origins, browsers, and devices
-  // (localStorage alone is per-origin and looked like the choice
-  // was never saved). Account value wins when present; a local-only
-  // choice is pushed up once. One shot per mount, best-effort.
-  const themeSyncDone = useRef(false);
-  useEffect(() => {
-    if (!isAuthed || themeSyncDone.current) return;
-    let cancelled = false;
-    (async () => {
-      // Retry while the backend is unreachable (e.g. the page
-      // loaded during a server restart): one failed attempt must
-      // not leave the account theme unapplied for the whole
-      // session. Success marks it done; the local theme keeps
-      // working in the meantime.
-      for (let attempt = 0; attempt < 5 && !cancelled; attempt++) {
-        if (attempt > 0) {
-          await new Promise((r) => setTimeout(r, attempt * 2000));
-        }
-        try {
-          const res = await apiFetch<ApiEnvelope<{ theme_mode?: string | null }>>(
-            "/api/profiles/me"
-          );
-          const accountMode = res.data?.theme_mode;
-          const local = localStorage.getItem("uf-theme-mode");
-          const isMode = (v: string | null | undefined): v is ThemeMode =>
-            v === "light" || v === "dark" || v === "system";
-          if (isMode(accountMode)) {
-            if (local !== accountMode) {
-              localStorage.setItem("uf-theme-mode", accountMode);
-              applyThemeMode(accountMode);
-            }
-          } else if (isMode(local)) {
-            await apiFetch("/api/profiles/me", {
-              method: "PUT",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ theme_mode: local }),
-            });
-          }
-          themeSyncDone.current = true;
-          return;
-        } catch {
-          // Backend not answering yet: back off and retry.
-        }
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [isAuthed]);
   useEffect(() => {
     if (!isAuthed) return;
     let stopped = false;
