@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 import { useSessionUser } from "@/features/auth/store";
 import type { DictKey } from "@/lib/i18n/dictionary";
-import { localeTag } from "@/lib/i18n/format";
+import { localeTag, parseServerTime } from "@/lib/i18n/format";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import type { PersonDetail, ProfileStats, ProfileTab } from "../types";
 
@@ -67,7 +67,7 @@ export function ProfileRail({
     ? new Intl.DateTimeFormat(localeTag(lang), {
         month: "short",
         year: "numeric",
-      }).format(new Date(person.createdAt.replace(" ", "T")))
+      }).format(parseServerTime(person.createdAt))
     : null;
 
   return (

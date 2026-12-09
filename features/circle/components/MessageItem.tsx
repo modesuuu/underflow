@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { Avatar } from "@/components/ui/Avatar";
 import { Icon } from "@/components/ui/Icon";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
+import { parseServerTime } from "@/lib/i18n/format";
 import type { ZoneMessage, ZoneMessageAttachment } from "../types";
 
 /**
@@ -92,9 +93,9 @@ export function formatFileSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-/** "19:04" from a backend DATETIME string (parsed as local time). */
+/** "19:04" from a backend UTC DATETIME, shown in local time. */
 export function formatTime(iso: string): string {
-  return new Date(iso).toLocaleTimeString("en-GB", {
+  return parseServerTime(iso).toLocaleTimeString("en-GB", {
     hour: "2-digit",
     minute: "2-digit",
   });

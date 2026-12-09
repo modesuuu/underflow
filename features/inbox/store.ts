@@ -24,7 +24,12 @@ import {
   type BackendInboxMessage,
 } from "./api";
 import type { ApplicationStatus, ChatMessage, Conversation } from "./types";
-import { formatShortAgo, localeTag, tStatic } from "@/lib/i18n/format";
+import {
+  formatShortAgo,
+  localeTag,
+  parseServerTime,
+  tStatic,
+} from "@/lib/i18n/format";
 
 /**
  * Inbox store — API-backed since 2026-11-12 (was session memory).
@@ -114,7 +119,7 @@ function timeLabelOf(iso: string): string {
 }
 
 function clockOf(iso: string): string {
-  const d = new Date(iso);
+  const d = parseServerTime(iso);
   if (Number.isNaN(d.getTime())) return "";
   return d.toLocaleTimeString(localeTag(), { hour: "2-digit", minute: "2-digit" });
 }

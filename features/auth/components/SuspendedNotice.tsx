@@ -6,6 +6,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { ApiError } from "@/lib/api-client";
 import { createSuspendedAppeal } from "@/features/appeals/api";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
+import { parseServerTime } from "@/lib/i18n/format";
 import type { SuspendedAppealInfo, SuspendedInfo } from "../api";
 
 /**
@@ -37,7 +38,7 @@ export function SuspendedNotice({
   const needsCredential = !password && !googleIdToken && appeal === null;
 
   const suspendedDate = info.suspendedAt
-    ? new Date(info.suspendedAt.replace(" ", "T")).toLocaleDateString(
+    ? parseServerTime(info.suspendedAt).toLocaleDateString(
         lang === "id" ? "id-ID" : "en-GB",
         { day: "numeric", month: "short", year: "numeric" },
       )

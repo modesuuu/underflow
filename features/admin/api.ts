@@ -1,6 +1,6 @@
 import { ApiEnvelope, apiFetch, getApiBaseUrl } from "@/lib/api-client";
 import { getSession } from "@/features/auth/session";
-import { localeTag } from "@/lib/i18n/format";
+import { localeTag, parseServerTime } from "@/lib/i18n/format";
 import type {
   ActionRequestRow,
   AdminContentType,
@@ -156,7 +156,7 @@ export async function dismissReport(
 /** Backend timestamps arrive as "YYYY-MM-DD HH:mm:ss" — normalize. */
 export function fmtDate(iso: string | null | undefined): string {
   if (!iso) return "";
-  const d = new Date(iso.replace(" ", "T"));
+  const d = parseServerTime(iso);
   if (Number.isNaN(d.getTime())) return "";
   return d.toLocaleDateString(localeTag(), {
     day: "numeric",
@@ -167,7 +167,7 @@ export function fmtDate(iso: string | null | undefined): string {
 
 export function fmtDateTime(iso: string | null | undefined): string {
   if (!iso) return "";
-  const d = new Date(iso.replace(" ", "T"));
+  const d = parseServerTime(iso);
   if (Number.isNaN(d.getTime())) return "";
   return (
     d.toLocaleDateString(localeTag(), {

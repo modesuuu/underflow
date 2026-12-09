@@ -2,7 +2,7 @@
 // Pure helpers — no "use client", no side effects.
 
 import type { CollabProject } from "./types";
-import { getActiveLang } from "@/lib/i18n/format";
+import { getActiveLang, parseServerTime } from "@/lib/i18n/format";
 
 /**
  * Parse a due date deterministically. Accepts the contract wire format
@@ -109,8 +109,8 @@ export function sortProjects(projects: CollabProject[], sortKey: "recommended" |
   // and used to push the newest projects to the end. Missing/invalid
   // timestamps sort last.
   return [...projects].sort((a, b) => {
-    const ta = a.postedAt ? new Date(a.postedAt).getTime() : NaN;
-    const tb = b.postedAt ? new Date(b.postedAt).getTime() : NaN;
+    const ta = a.postedAt ? parseServerTime(a.postedAt).getTime() : NaN;
+    const tb = b.postedAt ? parseServerTime(b.postedAt).getTime() : NaN;
     const va = Number.isNaN(ta) ? -Infinity : ta;
     const vb = Number.isNaN(tb) ? -Infinity : tb;
     return vb - va;
