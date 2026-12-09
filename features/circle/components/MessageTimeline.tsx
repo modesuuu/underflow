@@ -6,17 +6,20 @@ import { MessageItem } from "./MessageItem";
 import { NewMessagesDivider } from "./NewMessagesDivider";
 import type { CircleZone, ZoneMessage } from "../types";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
+import { parseServerTime } from "@/lib/i18n/format";
 
 /** Local calendar-day key for grouping ("2026-11-18"). */
 function dayKey(iso: string): string {
-  const d = new Date(iso);
+  const d = parseServerTime(iso);
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 }
 
 function isContinuation(prev: ZoneMessage, next: ZoneMessage): boolean {
   if (prev.authorId !== next.authorId) return false;
   if (dayKey(prev.createdAt) !== dayKey(next.createdAt)) return false;
-  const gap = new Date(next.createdAt).getTime() - new Date(prev.createdAt).getTime();
+  const gap =
+    parseServerTime(next.createdAt).getTime() -
+    parseServerTime(prev.createdAt).getTime();
   return gap >= 0 && gap < 5 * 60 * 1000;
 }
 
@@ -123,7 +126,7 @@ export function MessageTimeline({
   }, [messages, firstUnreadId]);
 
   const dayLabel = (iso: string): string => {
-    const d = new Date(iso);
+    const d = parseServerTime(iso);
     const now = new Date();
     const yesterday = new Date(now);
     yesterday.setDate(now.getDate() - 1);

@@ -22,6 +22,20 @@ export function localeTag(lang: Lang = activeLang): string {
   return lang === "id" ? "id-ID" : "en-GB";
 }
 
+/**
+ * Backend DATETIME values arrive without a timezone marker, but the
+ * stored value is UTC. Treat that one shape as UTC; strings that
+ * already carry Z or an offset, date-only values, and invalid input
+ * keep native Date behavior.
+ */
+export function parseServerTime(iso: string): Date {
+  const s = iso.trim();
+  if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(s)) {
+    return new Date(s.replace(" ", "T") + "Z");
+  }
+  return new Date(s);
+}
+
 export function translate(
   lang: Lang,
   key: DictKey,
@@ -51,7 +65,7 @@ export function tStatic(
  * there is no minutes bucket).
  */
 export function formatRelativeAgo(iso: string, lang: Lang = activeLang): string {
-  const ms = Date.now() - new Date(iso).getTime();
+  const ms = Date.now() - parseServerTime(iso).getTime();
   if (Number.isNaN(ms) || ms < 0) return "";
   const days = Math.floor(ms / 86_400_000);
   if (days >= 1) return lang === "id" ? `${days} hari lalu` : `${days}d ago`;
@@ -66,7 +80,7 @@ export function formatRelativeAgo(iso: string, lang: Lang = activeLang): string 
  * always had the minutes bucket.
  */
 export function formatRelativeAgoFine(iso: string, lang: Lang = activeLang): string {
-  const ms = Date.now() - new Date(iso).getTime();
+  const ms = Date.now() - parseServerTime(iso).getTime();
   if (Number.isNaN(ms) || ms < 0) return "";
   const minutes = Math.floor(ms / 60_000);
   if (minutes < 1) return lang === "id" ? "baru saja" : "just now";
@@ -79,7 +93,7 @@ export function formatRelativeAgoFine(iso: string, lang: Lang = activeLang): str
 
 /** Compact list label: "now" / "5min" / "3h" / "2d" — localized. */
 export function formatShortAgo(iso: string, lang: Lang = activeLang): string {
-  const ms = Date.now() - new Date(iso).getTime();
+  const ms = Date.now() - parseServerTime(iso).getTime();
   if (Number.isNaN(ms) || ms < 60_000) return lang === "id" ? "baru" : "now";
   const minutes = Math.floor(ms / 60_000);
   if (minutes < 60) return lang === "id" ? `${minutes}mnt` : `${minutes}min`;
