@@ -245,3 +245,36 @@ export async function revokeMcpConnection(id: string): Promise<void> {
     { method: "DELETE" },
   );
 }
+
+/** Public MCP endpoint shown in Settings for Claude.ai custom
+ *  connectors. NEXT_PUBLIC_MCP_URL wins when set; the fallback is
+ *  the current dev tunnel so the showcase flow works out of the
+ *  box. A configured base URL gets /mcp appended. */
+export function resolveMcpServerUrl(
+  configured: string | undefined = process.env.NEXT_PUBLIC_MCP_URL,
+): string {
+  const value = configured?.trim().replace(/\/+$/, "");
+  if (!value) return "https://mcp-underflow.lorem.web.id/mcp";
+  return value.endsWith("/mcp") ? value : `${value}/mcp`;
+}
+
+/** The active Claude connection, if the user already approved one
+ *  on the consent screen. Matched loosely because CIMD/DCR client
+ *  names vary; revoked rows never count as connected. */
+export function findClaudeConnection(
+  connections: McpConnectionRecord[],
+): McpConnectionRecord | null {
+  return (
+    connections.find((connection) => {
+      if (connection.status === "revoked") return false;
+      const haystack = [
+        connection.clientName,
+        connection.clientUri ?? "",
+        connection.redirectHost ?? "",
+      ]
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes("claude");
+    }) ?? null
+  );
+}
