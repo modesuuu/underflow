@@ -143,7 +143,9 @@ export async function listMcpTokens(): Promise<McpTokenRecord[]> {
   const res = await apiFetch<ApiEnvelope<McpTokenRecord[]>>(
     "/api/settings/mcp-tokens",
   );
-  return res.data ?? [];
+  // Revoked tokens are gone for good; the Settings list only shows
+  // tokens that still exist (active or expired).
+  return (res.data ?? []).filter((token) => token.status !== "revoked");
 }
 
 export async function createMcpToken(

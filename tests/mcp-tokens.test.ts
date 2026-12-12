@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { apiFetch } from "@/lib/api-client";
-import { createMcpToken } from "@/features/settings/api";
+import { createMcpToken, listMcpTokens } from "@/features/settings/api";
 
 vi.mock("@/lib/api-client", async (importOriginal) => {
   const actual =
@@ -48,5 +48,26 @@ describe("createMcpToken", () => {
   it("never calls the API with no scopes selected", async () => {
     await expect(createMcpToken("Nothing", 30, [])).rejects.toThrow();
     expect(mockedFetch).not.toHaveBeenCalled();
+  });
+});
+
+describe("listMcpTokens", () => {
+  beforeEach(() => {
+    mockedFetch.mockReset();
+  });
+
+  it("hides revoked tokens from the Settings list", async () => {
+    mockedFetch.mockResolvedValue({
+      data: [
+        { id: "active", status: "active" },
+        { id: "revoked", status: "revoked" },
+        { id: "expired", status: "expired" },
+      ],
+    });
+
+    await expect(listMcpTokens()).resolves.toEqual([
+      { id: "active", status: "active" },
+      { id: "expired", status: "expired" },
+    ]);
   });
 });

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { parseServerTime } from "@/lib/i18n/format";
+import { ConfirmDialog } from "@/features/inbox/components/ConfirmDialog";
 import {
   createMcpToken,
   listMcpTokens,
@@ -54,6 +55,8 @@ export function McpTokensSection() {
   const [creating, setCreating] = useState(false);
   const [rawToken, setRawToken] = useState<string | null>(null);
   const [revokingId, setRevokingId] = useState<string | null>(null);
+  const [pendingRevoke, setPendingRevoke] =
+    useState<McpTokenRecord | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -115,18 +118,21 @@ export function McpTokensSection() {
     );
   };
 
-  const revoke = async (token: McpTokenRecord) => {
-    if (revokingId) return;
-    if (!window.confirm(`Revoke "${token.name}"? MCP clients using it will lose access.`)) {
-      return;
-    }
+  const revoke = async () => {
+    const token = pendingRevoke;
+    if (!token || revokingId) return;
     setRevokingId(token.id);
     try {
       await revokeMcpToken(token.id);
-      await load();
-      toast.success("MCP token revoked.");
+      // Gone from the list right away; listMcpTokens also filters
+      // revoked rows out on every refresh.
+      setTokens((current) =>
+        current.filter((candidate) => candidate.id !== token.id),
+      );
+      setPendingRevoke(null);
+      toast.success(`Token "${token.name}" revoked.`);
     } catch {
-      toast.error("Could not revoke the MCP token.");
+      toast.error("Could not revoke the MCP token. Try again.");
     } finally {
       setRevokingId(null);
     }
@@ -162,8 +168,27 @@ export function McpTokensSection() {
           </legend>
           <p className="mb-2 text-sm text-muted">
             Pick only what this client needs. Everything here is read-only,
-            and you can revoke the token at any time.
+            and you can revoke the token at any time. Existing tokens keep
+            the permissions they were created with, so create a new token
+            to add collaboration or task access.
           </p>
+          <div className="mb-2 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                setScopes(SCOPE_OPTIONS.map((option) => option.scope))
+              }
+              className="pressable cursor-pointer rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink"
+            >
+              Select all read-only
+            </button>
+            <span className="text-xs text-muted">
+              Selected:{" "}
+              {scopes.length === 0
+                ? "none"
+                : scopes.map((scope) => scopeLabel(scope)).join(", ")}
+            </span>
+          </div>
           <div className="flex flex-col gap-2">
             {SCOPE_OPTIONS.map((option) => {
               const checked = scopes.includes(option.scope);
@@ -298,7 +323,7 @@ export function McpTokensSection() {
                 <button
                   type="button"
                   disabled={revokingId === token.id}
-                  onClick={() => void revoke(token)}
+                  onClick={() => setPendingRevoke(token)}
                   className="pressable cursor-pointer rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink disabled:cursor-wait disabled:opacity-60"
                 >
                   {revokingId === token.id ? "Revoking..." : "Revoke"}
@@ -308,6 +333,17 @@ export function McpTokensSection() {
           ))}
         </div>
       )}
+      {pendingRevoke ? (
+        <ConfirmDialog
+          title="Revoke this token?"
+          description={`"${pendingRevoke.name}" will stop working right away. MCP clients using it will lose access, and this cannot be undone.`}
+          confirmLabel="Revoke token"
+          busy={revokingId === pendingRevoke.id}
+          busyLabel="Revoking..."
+          onConfirm={() => void revoke()}
+          onCancel={() => setPendingRevoke(null)}
+        />
+      ) : null}
     </div>
   );
 }

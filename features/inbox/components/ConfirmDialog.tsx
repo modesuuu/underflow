@@ -10,6 +10,10 @@ interface ConfirmDialogProps {
   confirmLabel: string;
   onConfirm: () => void;
   onCancel: () => void;
+  /** While the confirmed action runs: buttons lock, Escape and
+   *  backdrop stop cancelling, confirm shows busyLabel. */
+  busy?: boolean;
+  busyLabel?: string;
 }
 
 /**
@@ -27,22 +31,25 @@ export function ConfirmDialog({
   confirmLabel,
   onConfirm,
   onCancel,
+  busy = false,
+  busyLabel,
 }: ConfirmDialogProps) {
   const { t } = useLanguage();
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onCancel();
+      if (event.key === "Escape" && !busy) onCancel();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [onCancel]);
+  }, [busy, onCancel]);
 
   return (
     <div
       role="alertdialog"
       aria-modal="true"
       aria-label={title}
-      onClick={onCancel}
+      aria-busy={busy}
+      onClick={busy ? undefined : onCancel}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
     >
       <div
@@ -62,17 +69,19 @@ export function ConfirmDialog({
           <button
             type="button"
             autoFocus
+            disabled={busy}
             onClick={onCancel}
-            className="cursor-pointer rounded-md bg-bg px-4 py-2 text-sm font-medium text-muted transition-colors hover:bg-line/50"
+            className="cursor-pointer rounded-md bg-bg px-4 py-2 text-sm font-medium text-muted transition-colors hover:bg-line/50 disabled:cursor-wait disabled:opacity-60"
           >
             {t("common.cancel")}
           </button>
           <button
             type="button"
+            disabled={busy}
             onClick={onConfirm}
-            className="cursor-pointer rounded-md bg-badge px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-85"
+            className="cursor-pointer rounded-md bg-badge px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-85 disabled:cursor-wait disabled:opacity-60"
           >
-            {confirmLabel}
+            {busy ? (busyLabel ?? confirmLabel) : confirmLabel}
           </button>
         </div>
       </div>
