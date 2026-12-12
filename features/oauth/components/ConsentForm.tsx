@@ -302,7 +302,16 @@ export function ConsentForm() {
               This is read-only. {clientName} cannot post, edit, or delete
               anything in your account.
             </p>
-          ) : null}
+          ) : (
+            <p>
+              Some of this access can change things. {clientName} should
+              show you a preview and ask you to confirm in the app before
+              it creates or updates anything.
+              {request.scopes.includes("applicants:read")
+                ? " It still cannot accept applicants for you."
+                : ""}
+            </p>
+          )}
           {request.redirectHost ? (
             <p>
               After you decide, you will be sent back to{" "}

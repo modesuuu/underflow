@@ -7,6 +7,7 @@ import { ConfirmDialog } from "@/features/inbox/components/ConfirmDialog";
 import { scopeCopy } from "@/features/oauth/api";
 import {
   listMcpConnections,
+  missingMcpScopes,
   revokeMcpConnection,
   type McpConnectionRecord,
 } from "../api";
@@ -71,8 +72,9 @@ export function ConnectedAppsSection() {
       <div className="flex flex-col gap-1">
         <h3 className="text-sm font-semibold text-ink">Connected apps</h3>
         <p className="text-sm text-muted">
-          Apps you approved on the consent screen, like Claude. They get
-          read-only access to your profile, collaborations, and tasks.
+          Apps you approved on the consent screen, like Claude. The
+          chips on each app show what it can read and write. Write
+          actions need a preview you confirm in the app first.
           Disconnect one and it loses access right away.
         </p>
       </div>
@@ -136,6 +138,13 @@ export function ConnectedAppsSection() {
                       ))}
                     </span>
                   ) : null}
+                  {connection.scopes.length > 0 &&
+                  missingMcpScopes(connection.scopes).length > 0 ? (
+                    <span className="text-xs text-muted">
+                      Older access. Reconnect this app to add the new
+                      read and write permissions.
+                    </span>
+                  ) : null}
                   <span className="text-xs text-muted">
                     {connection.status}
                     {created ? ` · connected ${created}` : ""}
@@ -165,7 +174,7 @@ export function ConnectedAppsSection() {
       {pendingRevoke ? (
         <ConfirmDialog
           title={`Disconnect ${pendingRevoke.clientName}?`}
-          description={`${pendingRevoke.clientName} will lose access to your profile, collaborations, and tasks right away. To reconnect, it has to ask for your approval again.`}
+          description={`${pendingRevoke.clientName} will lose access to your profile, collaborations, tasks, and applicants right away. To reconnect, it has to ask for your approval again.`}
           confirmLabel="Disconnect"
           busy={revokingId === pendingRevoke.id}
           busyLabel="Disconnecting..."

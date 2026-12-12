@@ -111,6 +111,7 @@ const READ_ONLY_SCOPES = new Set([
   "profile:read",
   "collab:read",
   "tasks:read",
+  "applicants:read",
   "offline_access",
 ]);
 
@@ -133,6 +134,31 @@ const SCOPE_COPY: Record<string, { title: string; detail: string }> = {
   "tasks:read": {
     title: "Read your tasks",
     detail: "Tasks assigned to you or created by you, with their due dates.",
+  },
+  "applicants:read": {
+    title: "Read applicants to your collaborations",
+    detail:
+      "See who applied to collaborations you own so you can review them yourself. It cannot accept applicants for you.",
+  },
+  "tasks:write": {
+    title: "Create and update tasks",
+    detail:
+      "Create tasks, edit them, mark them complete, or reopen them in collaborations you can access. It shows a preview and asks you to confirm before anything changes.",
+  },
+  "collab:write": {
+    title: "Create collaborations",
+    detail:
+      "Create a new collaboration for you. It shows a preview and asks you to confirm before anything is created.",
+  },
+  "posts:write": {
+    title: "Create posts",
+    detail:
+      "Write a post for you. It shows a preview and asks you to confirm before anything is posted.",
+  },
+  "applications:write": {
+    title: "Apply to collaborations",
+    detail:
+      "Send an application to join a collaboration for you. It shows a preview and asks you to confirm before anything is sent.",
   },
   offline_access: {
     title: "Stay connected",

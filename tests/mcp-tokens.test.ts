@@ -3,7 +3,8 @@ import { apiFetch } from "@/lib/api-client";
 import {
   createMcpToken,
   listMcpTokens,
-  MCP_READ_ONLY_SCOPES,
+  MCP_DEFAULT_SCOPES,
+  missingMcpScopes,
 } from "@/features/settings/api";
 
 vi.mock("@/lib/api-client", async (importOriginal) => {
@@ -20,11 +21,16 @@ describe("createMcpToken", () => {
     mockedFetch.mockResolvedValue({ data: { id: "t1" } });
   });
 
-  it("grants exactly the current read-only scopes automatically", async () => {
-    expect(MCP_READ_ONLY_SCOPES).toEqual([
+  it("grants every current read and write scope automatically", async () => {
+    expect(MCP_DEFAULT_SCOPES).toEqual([
       "profile:read",
       "collab:read",
       "tasks:read",
+      "applicants:read",
+      "tasks:write",
+      "collab:write",
+      "posts:write",
+      "applications:write",
     ]);
 
     await createMcpToken("Claude Desktop local", 30);
@@ -34,7 +40,16 @@ describe("createMcpToken", () => {
       method: "POST",
       body: JSON.stringify({
         name: "Claude Desktop local",
-        scopes: ["profile:read", "collab:read", "tasks:read"],
+        scopes: [
+          "profile:read",
+          "collab:read",
+          "tasks:read",
+          "applicants:read",
+          "tasks:write",
+          "collab:write",
+          "posts:write",
+          "applications:write",
+        ],
         expires_in_days: 30,
       }),
     });
@@ -59,5 +74,31 @@ describe("listMcpTokens", () => {
       { id: "active", status: "active" },
       { id: "expired", status: "expired" },
     ]);
+  });
+});
+
+
+describe("missingMcpScopes", () => {
+  it("flags a pre-write connection as needing a reconnect", () => {
+    expect(
+      missingMcpScopes([
+        "profile:read",
+        "collab:read",
+        "tasks:read",
+        "offline_access",
+      ]),
+    ).toEqual([
+      "applicants:read",
+      "tasks:write",
+      "collab:write",
+      "posts:write",
+      "applications:write",
+    ]);
+  });
+
+  it("is empty once a connection carries the full current set", () => {
+    expect(missingMcpScopes([...MCP_DEFAULT_SCOPES, "offline_access"])).toEqual(
+      [],
+    );
   });
 });

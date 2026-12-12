@@ -3,6 +3,7 @@ import { apiFetch } from "@/lib/api-client";
 import {
   decideAuthorizeRequest,
   getAuthorizeRequest,
+  isReadOnlyRequest,
   isSafeRedirectUrl,
   scopeCopy,
 } from "@/features/oauth/api";
@@ -45,17 +46,49 @@ describe("isSafeRedirectUrl", () => {
 });
 
 describe("scopeCopy", () => {
-  it("explains the read-only scopes and offline access in plain words", () => {
+  it("explains the read scopes and offline access in plain words", () => {
     expect(scopeCopy("profile:read").title).toMatch(/profile/i);
     expect(scopeCopy("collab:read").title).toMatch(/collaboration/i);
     expect(scopeCopy("tasks:read").title).toMatch(/tasks/i);
+    expect(scopeCopy("applicants:read").title).toMatch(/applicants/i);
+    expect(scopeCopy("applicants:read").detail).toMatch(
+      /cannot accept/i,
+    );
     expect(scopeCopy("offline_access").detail).toMatch(/disconnect/i);
   });
 
+  it("explains each write scope with its confirmation step", () => {
+    expect(scopeCopy("tasks:write").title).toMatch(/tasks/i);
+    expect(scopeCopy("tasks:write").detail).toMatch(/complete/i);
+    expect(scopeCopy("tasks:write").detail).toMatch(/reopen/i);
+    expect(scopeCopy("collab:write").title).toMatch(/collaboration/i);
+    expect(scopeCopy("posts:write").title).toMatch(/posts/i);
+    expect(scopeCopy("applications:write").title).toMatch(/apply/i);
+    for (const scope of [
+      "tasks:write",
+      "collab:write",
+      "posts:write",
+      "applications:write",
+    ]) {
+      expect(scopeCopy(scope).detail).toMatch(/preview/i);
+      expect(scopeCopy(scope).detail).toMatch(/confirm/i);
+    }
+  });
+
   it("never dresses an unknown scope up as read-only", () => {
-    const copy = scopeCopy("posts:write");
-    expect(copy.title).toContain("posts:write");
+    const copy = scopeCopy("admin:write");
+    expect(copy.title).toContain("admin:write");
     expect(copy.detail).not.toMatch(/read-only/i);
+  });
+});
+
+describe("isReadOnlyRequest", () => {
+  it("treats applicants:read as read-only and any write scope as not", () => {
+    expect(
+      isReadOnlyRequest(["profile:read", "applicants:read", "offline_access"]),
+    ).toBe(true);
+    expect(isReadOnlyRequest(["tasks:read", "tasks:write"])).toBe(false);
+    expect(isReadOnlyRequest(["applications:write"])).toBe(false);
   });
 });
 

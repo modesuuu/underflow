@@ -121,20 +121,43 @@ export async function deleteAccount(
   });
 }
 
-/** Scopes an MCP developer token can carry today. All three are
- *  read-only; the backend rejects anything outside this allowlist. */
-export type McpScope = "profile:read" | "collab:read" | "tasks:read";
+/** Scopes an MCP token or connected app can carry today. The
+ *  backend rejects anything outside this allowlist. */
+export type McpScope =
+  | "profile:read"
+  | "collab:read"
+  | "tasks:read"
+  | "applicants:read"
+  | "tasks:write"
+  | "collab:write"
+  | "posts:write"
+  | "applications:write";
 
-/** Every token created from Settings gets the full current read-only
- *  set. There is no per-token scope picker: approval happens in the
- *  MCP client. OAuth consent is the normal way in now; manual tokens
- *  stay for local clients. Future write or sensitive scopes are
- *  deliberately not included. */
-export const MCP_READ_ONLY_SCOPES = [
+/** Every token created from Settings gets the full current set,
+ *  read and write. There is no per-token scope picker and no
+ *  checkboxes: write tools show a preview and wait for the user
+ *  to confirm in the MCP client before they change anything.
+ *  Existing tokens and connections keep the scopes they were
+ *  approved with, so an older one needs a fresh token or a
+ *  reconnect to pick up new scopes. */
+export const MCP_DEFAULT_SCOPES = [
   "profile:read",
   "collab:read",
   "tasks:read",
+  "applicants:read",
+  "tasks:write",
+  "collab:write",
+  "posts:write",
+  "applications:write",
 ] as const satisfies readonly McpScope[];
+
+/** Current scopes a token or connection does not carry yet. A
+ *  non-empty result means it was approved before those scopes
+ *  existed and needs a reconnect (or a fresh token) to use them. */
+export function missingMcpScopes(scopes: string[]): McpScope[] {
+  const granted = new Set(scopes);
+  return MCP_DEFAULT_SCOPES.filter((scope) => !granted.has(scope));
+}
 
 /** MCP personal access token metadata. The raw token is only
  *  returned once by createMcpToken and is never stored by the UI. */
@@ -174,7 +197,7 @@ export async function createMcpToken(
       method: "POST",
       body: JSON.stringify({
         name,
-        scopes: [...MCP_READ_ONLY_SCOPES],
+        scopes: [...MCP_DEFAULT_SCOPES],
         expires_in_days: expiresInDays,
       }),
     },

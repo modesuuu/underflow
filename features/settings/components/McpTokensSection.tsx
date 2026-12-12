@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { parseServerTime } from "@/lib/i18n/format";
 import { ConfirmDialog } from "@/features/inbox/components/ConfirmDialog";
+import { scopeCopy } from "@/features/oauth/api";
 import {
   createMcpToken,
   listMcpTokens,
@@ -11,22 +12,11 @@ import {
   type McpTokenRecord,
 } from "../api";
 
-/** Plain labels for the scope chips on existing tokens. New tokens
- *  always receive the full current read-only set from the API helper;
- *  there is no scope picker in this form. */
-const SCOPE_LABELS: Record<string, string> = {
-  "profile:read": "Read my profile",
-  "collab:read": "Search and read collaborations",
-  "tasks:read": "Read my tasks",
-};
-
-function scopeLabel(scope: string): string {
-  return SCOPE_LABELS[scope] ?? scope;
-}
-
 /**
  * MCP access tokens. A token lets an MCP client read the user's
- * profile, collaborations, and tasks. The raw token is shown once
+ * profile, collaborations, tasks, and applicants, and write after
+ * a preview the user confirms in the client. Scope chips reuse
+ * the consent screen's plain labels. The raw token is shown once
  * after creation and never stored here.
  */
 export function McpTokensSection() {
@@ -114,9 +104,12 @@ export function McpTokensSection() {
       <div className="flex flex-col gap-1">
         <h3 className="text-sm font-semibold text-ink">MCP access tokens</h3>
         <p className="text-sm text-muted">
-          Connect an MCP client with a read-only token. It can read your
-          profile, collaborations, and tasks. Email and internal account
-          fields are never shared.
+          Connect an MCP client with a token. It can read your profile,
+          collaborations, tasks, and applicants to collaborations you
+          own. After you confirm a preview in the client, it can also
+          create and update tasks, create collaborations and posts, and
+          apply to collaborations. Email and internal account fields
+          are never shared.
         </p>
       </div>
 
@@ -133,12 +126,14 @@ export function McpTokensSection() {
         </label>
         <div className="rounded-lg border border-line bg-bg px-3 py-2.5">
           <p className="text-sm text-muted">
-            New tokens automatically get all current read-only access:
-            profile, collaborations, and tasks. Your MCP client may ask
-            you to approve each tool call before it runs. Apps that
-            support sign-in connect through Connected apps above
-            instead; tokens are for local clients. Existing tokens keep
-            the access they were created with, and you can revoke a
+            New tokens automatically get all current read and write
+            access. There are no scope checkboxes to pick. Write actions
+            show a preview first and only run after you confirm in your
+            MCP client, and a token cannot accept applicants for you.
+            Apps that support sign-in connect through Connected apps
+            above instead; tokens are for local clients. Existing
+            tokens keep the access they were created with, so create a
+            new token if yours predates write access. You can revoke a
             token at any time.
           </p>
         </div>
@@ -217,7 +212,7 @@ export function McpTokensSection() {
                       title={scope}
                       className="rounded-sm bg-bg px-2 py-0.5 text-xs text-muted"
                     >
-                      {scopeLabel(scope)}
+                      {scopeCopy(scope).title}
                     </span>
                   ))}
                 </span>
