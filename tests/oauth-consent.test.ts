@@ -2,9 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { apiFetch } from "@/lib/api-client";
 import {
   decideAuthorizeRequest,
+  defaultSelectedScopes,
   getAuthorizeRequest,
+  groupRequestedScopes,
   isReadOnlyRequest,
   isSafeRedirectUrl,
+  isSensitiveScope,
   scopeCopy,
 } from "@/features/oauth/api";
 import {
@@ -100,6 +103,83 @@ describe("isReadOnlyRequest", () => {
   });
 });
 
+describe("defaultSelectedScopes", () => {
+  it("checks only the read scopes that were requested", () => {
+    expect(
+      defaultSelectedScopes([
+        "tasks:write",
+        "profile:read",
+        "applicants:read",
+        "tasks:read",
+        "offline_access",
+        "collab:write",
+        "posts:write",
+        "applications:write",
+      ]),
+    ).toEqual(["profile:read", "tasks:read"]);
+  });
+
+  it("checks nothing when no read scope was requested", () => {
+    expect(
+      defaultSelectedScopes(["tasks:write", "applicants:read", "offline_access"]),
+    ).toEqual([]);
+    expect(defaultSelectedScopes([])).toEqual([]);
+  });
+
+  it("never checks an unknown scope", () => {
+    expect(defaultSelectedScopes(["admin:write", "collab:read"])).toEqual([
+      "collab:read",
+    ]);
+  });
+});
+
+describe("groupRequestedScopes", () => {
+  it("groups read, write, applicants, and stay-connected separately", () => {
+    const groups = groupRequestedScopes([
+      "offline_access",
+      "applicants:read",
+      "posts:write",
+      "tasks:read",
+      "profile:read",
+      "tasks:write",
+    ]);
+    expect(groups.map((group) => group.id)).toEqual([
+      "read",
+      "write",
+      "applicants",
+      "offline",
+    ]);
+    expect(groups[0].scopes).toEqual(["profile:read", "tasks:read"]);
+    expect(groups[1].scopes).toEqual(["tasks:write", "posts:write"]);
+    expect(groups[2].scopes).toEqual(["applicants:read"]);
+    expect(groups[3].scopes).toEqual(["offline_access"]);
+  });
+
+  it("omits empty groups and parks unknown scopes last", () => {
+    const groups = groupRequestedScopes(["admin:write", "profile:read"]);
+    expect(groups.map((group) => group.id)).toEqual(["read", "other"]);
+    expect(groups[1].scopes).toEqual(["admin:write"]);
+  });
+});
+
+describe("isSensitiveScope", () => {
+  it("marks write, applicants, and unknown scopes sensitive", () => {
+    for (const scope of [
+      "tasks:write",
+      "collab:write",
+      "posts:write",
+      "applications:write",
+      "applicants:read",
+      "admin:write",
+    ]) {
+      expect(isSensitiveScope(scope)).toBe(true);
+    }
+    for (const scope of ["profile:read", "collab:read", "tasks:read", "offline_access"]) {
+      expect(isSensitiveScope(scope)).toBe(false);
+    }
+  });
+});
+
 describe("getAuthorizeRequest", () => {
   beforeEach(() => mockedFetch.mockReset());
 
@@ -147,18 +227,48 @@ describe("getAuthorizeRequest", () => {
 describe("decideAuthorizeRequest", () => {
   beforeEach(() => mockedFetch.mockReset());
 
-  it("posts approve and returns the backend redirect", async () => {
+  it("posts approve with the selected scopes and returns the backend redirect", async () => {
     mockedFetch.mockResolvedValue({
       data: { redirect_url: "https://claude.ai/api/mcp/auth_callback?code=1" },
     });
 
-    await expect(decideAuthorizeRequest("r1", "approve")).resolves.toBe(
-      "https://claude.ai/api/mcp/auth_callback?code=1",
-    );
+    await expect(
+      decideAuthorizeRequest("r1", "approve", ["profile:read", "tasks:read"]),
+    ).resolves.toBe("https://claude.ai/api/mcp/auth_callback?code=1");
     expect(mockedFetch).toHaveBeenCalledWith(
       "/api/oauth/authorize/r1/approve",
-      { method: "POST", body: JSON.stringify({}) },
+      {
+        method: "POST",
+        body: JSON.stringify({ scopes: ["profile:read", "tasks:read"] }),
+      },
     );
+  });
+
+  it("refuses to approve with no scope selected, without calling the backend", async () => {
+    await expect(decideAuthorizeRequest("r1", "approve", [])).rejects.toThrow(
+      /at least one/i,
+    );
+    await expect(decideAuthorizeRequest("r1", "approve")).rejects.toThrow(
+      /at least one/i,
+    );
+    expect(mockedFetch).not.toHaveBeenCalled();
+  });
+
+  it("posts deny with no scopes", async () => {
+    mockedFetch.mockResolvedValue({
+      data: {
+        redirect_url:
+          "https://claude.ai/api/mcp/auth_callback?error=access_denied",
+      },
+    });
+
+    await expect(decideAuthorizeRequest("r1", "deny")).resolves.toContain(
+      "access_denied",
+    );
+    expect(mockedFetch).toHaveBeenCalledWith("/api/oauth/authorize/r1/deny", {
+      method: "POST",
+      body: JSON.stringify({}),
+    });
   });
 
   it("refuses an unsafe redirect instead of handing it to navigation", async () => {

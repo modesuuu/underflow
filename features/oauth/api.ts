@@ -120,6 +120,119 @@ export function isReadOnlyRequest(scopes: string[]): boolean {
   return scopes.every((scope) => READ_ONLY_SCOPES.has(scope));
 }
 
+/**
+ * Least-privilege consent: only these read scopes start checked.
+ * Write scopes, applicants:read, and offline_access start off and
+ * the user turns each one on. The user can also uncheck a read
+ * scope; approving needs at least one scope left checked.
+ */
+export const DEFAULT_SELECTED_SCOPES = [
+  "profile:read",
+  "collab:read",
+  "tasks:read",
+] as const;
+
+const WRITE_SCOPES = [
+  "tasks:write",
+  "collab:write",
+  "posts:write",
+  "applications:write",
+] as const;
+
+const KNOWN_SCOPES = new Set<string>([
+  ...DEFAULT_SELECTED_SCOPES,
+  ...WRITE_SCOPES,
+  "applicants:read",
+  "offline_access",
+]);
+
+/** Scopes checked when the consent screen loads: the requested
+ *  read scopes, in a stable order. Nothing else is ever checked
+ *  for the user, unknown scopes included. */
+export function defaultSelectedScopes(requested: string[]): string[] {
+  const asked = new Set(requested);
+  return DEFAULT_SELECTED_SCOPES.filter((scope) => asked.has(scope));
+}
+
+/** Write and applicants access can change or expose more, so the
+ *  consent screen marks them. An unknown scope is marked too: it
+ *  is never presented as harmless. */
+export function isKnownScope(scope: string): boolean {
+  return KNOWN_SCOPES.has(scope);
+}
+
+export function isSensitiveScope(scope: string): boolean {
+  return (
+    scope === "applicants:read" ||
+    (WRITE_SCOPES as readonly string[]).includes(scope) ||
+    !KNOWN_SCOPES.has(scope)
+  );
+}
+
+export type ScopeGroupId = "read" | "write" | "applicants" | "offline" | "other";
+
+export interface ScopeGroup {
+  id: ScopeGroupId;
+  title: string;
+  note: string;
+  scopes: string[];
+}
+
+const SCOPE_GROUPS: {
+  id: ScopeGroupId;
+  title: string;
+  note: string;
+  scopes: readonly string[];
+}[] = [
+  {
+    id: "read",
+    title: "Read",
+    note: "Checked for you. Uncheck anything you do not want to share.",
+    scopes: DEFAULT_SELECTED_SCOPES,
+  },
+  {
+    id: "write",
+    title: "Write",
+    note: "Off by default. Turn on only what you want it to change, after a preview you confirm.",
+    scopes: WRITE_SCOPES,
+  },
+  {
+    id: "applicants",
+    title: "Applicants",
+    note: "Off by default. This is other people's applications to your collaborations.",
+    scopes: ["applicants:read"],
+  },
+  {
+    id: "offline",
+    title: "Stay connected",
+    note: "Off by default. Without it, the app has to ask you to reconnect sooner.",
+    scopes: ["offline_access"],
+  },
+];
+
+/** Requested scopes grouped for the consent picker, empty groups
+ *  omitted. Unknown scopes land in their own group at the end,
+ *  unchecked like every other opt-in. */
+export function groupRequestedScopes(requested: string[]): ScopeGroup[] {
+  const asked = new Set(requested);
+  const groups: ScopeGroup[] = SCOPE_GROUPS.map((group) => ({
+    id: group.id,
+    title: group.title,
+    note: group.note,
+    scopes: group.scopes.filter((scope) => asked.has(scope)),
+  })).filter((group) => group.scopes.length > 0);
+  const unknown = [...asked].filter((scope) => !KNOWN_SCOPES.has(scope));
+  if (unknown.length > 0) {
+    groups.push({
+      id: "other",
+      title: "Other access",
+      note: "Off by default. Only turn this on if you know what it does.",
+      scopes: unknown,
+    });
+  }
+  return groups;
+}
+
 const SCOPE_COPY: Record<string, { title: string; detail: string }> = {
   "profile:read": {
     title: "Read your profile",
@@ -220,14 +333,28 @@ export async function getAuthorizeRequest(
  * built (with the code, or the access_denied error). The caller
  * navigates to it. An unsafe or missing redirect throws instead,
  * so the page stays put and says so.
+ *
+ * Approving sends the checked scopes explicitly. An empty
+ * selection never reaches the backend: it would grant nothing,
+ * and the backend rejects it rather than granting everything.
  */
 export async function decideAuthorizeRequest(
   requestId: string,
   decision: "approve" | "deny",
+  selectedScopes?: string[],
 ): Promise<string> {
+  const scopes = [...new Set(selectedScopes ?? [])];
+  if (decision === "approve" && scopes.length === 0) {
+    throw new Error(
+      "Select at least one permission to approve, or deny the request.",
+    );
+  }
   const res = await apiFetch<unknown>(
     `/api/oauth/authorize/${encodeURIComponent(requestId)}/${decision}`,
-    { method: "POST", body: JSON.stringify({}) },
+    {
+      method: "POST",
+      body: JSON.stringify(decision === "approve" ? { scopes } : {}),
+    },
   );
   const payload = asRecord(unwrapData(res)) ?? {};
   const redirectUrl =

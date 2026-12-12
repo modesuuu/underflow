@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@astryxdesign/core/Button";
-import { Icon } from "@/components/ui/Icon";
 import { ApiError } from "@/lib/api-client";
 import { parseServerTime } from "@/lib/i18n/format";
 import { AuthShell } from "@/features/auth/components/AuthShell";
@@ -13,9 +12,13 @@ import { getSession, restoreSession } from "@/features/auth/session";
 import { useSessionUser } from "@/features/auth/store";
 import {
   decideAuthorizeRequest,
+  defaultSelectedScopes,
   getAuthorizeRequest,
+  groupRequestedScopes,
   isReadOnlyRequest,
   isSafeRedirectUrl,
+  isKnownScope,
+  isSensitiveScope,
   scopeCopy,
   type AuthorizeRequest,
 } from "../api";
@@ -25,9 +28,12 @@ type Phase = "loading" | "ready" | "expired" | "error" | "missing";
 /**
  * OAuth consent screen. An MCP client sends the
  * user here with ?request_id=...; the backend holds the actual
- * authorization request, so this page only shows what it asks
- * for and posts the decision back. Approving or denying returns
- * a redirect_url from the backend and the browser follows it.
+ * authorization request, so this page shows what it asks for and
+ * posts the decision back. The user picks the scopes: read starts
+ * checked, write, applicants, and stay-connected start off.
+ * Approving sends the checked scopes explicitly and needs at
+ * least one. Approving or denying returns a redirect_url from
+ * the backend and the browser follows it.
  * Nothing here builds a callback URL from query params.
  *
  * Signed out, the user goes to the normal login first. The full
@@ -43,6 +49,7 @@ export function ConsentForm() {
 
   const [phase, setPhase] = useState<Phase>(requestId ? "loading" : "missing");
   const [request, setRequest] = useState<AuthorizeRequest | null>(null);
+  const [selectedScopes, setSelectedScopes] = useState<string[]>([]);
   const [deciding, setDeciding] = useState<"approve" | "deny" | null>(null);
   const [decideError, setDecideError] = useState<string | null>(null);
   const loadSeq = useRef(0);
@@ -64,6 +71,7 @@ export function ConsentForm() {
       .then((loaded) => {
         if (seq !== loadSeq.current) return;
         setRequest(loaded);
+        setSelectedScopes(defaultSelectedScopes(loaded.scopes));
         const expiryMs = loaded.expiresAt
           ? parseServerTime(loaded.expiresAt).getTime()
           : NaN;
@@ -106,12 +114,25 @@ export function ConsentForm() {
     return () => window.clearTimeout(timer);
   }, [phase, request]);
 
+  const toggleScope = (scope: string, checked: boolean) => {
+    setSelectedScopes((current) =>
+      checked
+        ? [...new Set([...current, scope])]
+        : current.filter((candidate) => candidate !== scope),
+    );
+  };
+
   const decide = async (decision: "approve" | "deny") => {
     if (deciding || phase !== "ready") return;
+    if (decision === "approve" && selectedScopes.length === 0) return;
     setDeciding(decision);
     setDecideError(null);
     try {
-      const redirectUrl = await decideAuthorizeRequest(requestId, decision);
+      const redirectUrl = await decideAuthorizeRequest(
+        requestId,
+        decision,
+        selectedScopes,
+      );
       // The backend built this URL and the API layer checked it.
       // Stay in the busy state: the browser is leaving.
       window.location.assign(redirectUrl);
@@ -210,7 +231,9 @@ export function ConsentForm() {
     );
   }
 
-  const readOnly = isReadOnlyRequest(request.scopes);
+  const scopeGroups = groupRequestedScopes(request.scopes);
+  const selectedReadOnly =
+    selectedScopes.length > 0 && isReadOnlyRequest(selectedScopes);
   const expiryDate = request.expiresAt
     ? parseServerTime(request.expiresAt)
     : null;
@@ -225,7 +248,7 @@ export function ConsentForm() {
   return (
     <AuthShell
       title={`${clientName} wants to connect`}
-      subtitle="Check what it can access, then approve or deny. There is nothing to pick: it is all of this, or none of it."
+      subtitle="Choose what it can access, then approve or deny. Read access is checked for you. Write, applicants, and staying connected stay off unless you turn them on."
       footer={footer}
     >
       <div className="flex flex-col gap-5">
@@ -263,51 +286,89 @@ export function ConsentForm() {
           </div>
         </div>
 
-        <div className="flex flex-col">
-          <p className="pb-1 text-sm font-medium text-ink">
-            {clientName} will be able to:
+        <div className="flex flex-col gap-4">
+          <p className="text-sm font-medium text-ink">
+            {clientName} is asking for this access. Only the checked
+            items are approved:
           </p>
           {request.scopes.length === 0 ? (
             <p className="py-2 text-sm text-muted">
-              No access was listed in this request.
+              No access was listed in this request, so there is nothing
+              to approve. Deny it and start again from the app.
             </p>
           ) : (
-            request.scopes.map((scope) => {
-              const copy = scopeCopy(scope);
-              return (
-                <div
-                  key={scope}
-                  className="flex gap-3 border-t border-line py-3 first:border-t-0"
-                >
-                  <Icon
-                    name="check-circle"
-                    size={20}
-                    className="mt-0.5 shrink-0 text-accent"
-                  />
-                  <div className="flex flex-col gap-0.5">
-                    <span className="text-sm font-medium text-ink">
-                      {copy.title}
-                    </span>
-                    <span className="text-sm text-muted">{copy.detail}</span>
-                  </div>
-                </div>
-              );
-            })
+            scopeGroups.map((group) => (
+              <section
+                key={group.id}
+                aria-label={group.title}
+                className="flex flex-col"
+              >
+                <p className="pb-0.5 text-sm font-semibold text-ink">
+                  {group.title}
+                </p>
+                <p className="pb-1 text-sm text-muted">
+                  {group.note}
+                </p>
+                {group.scopes.map((scope) => {
+                  const copy = scopeCopy(scope);
+                  const sensitive = isSensitiveScope(scope);
+                  return (
+                    <label
+                      key={scope}
+                      className="flex cursor-pointer gap-3 border-t border-line py-3 first:border-t-0"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={selectedScopes.includes(scope)}
+                        disabled={deciding !== null || !isKnownScope(scope)}
+                        onChange={(event) =>
+                          toggleScope(scope, event.target.checked)
+                        }
+                        className="mt-0.5 size-4 shrink-0"
+                        style={{ accentColor: "var(--color-accent)" }}
+                      />
+                      <span className="flex flex-col gap-0.5">
+                        <span className="flex flex-wrap items-center gap-2 text-sm font-medium text-ink">
+                          {copy.title}
+                          {sensitive ? (
+                            <span className="rounded-sm bg-bg px-1.5 py-0.5 text-xs font-medium text-muted">
+                              Sensitive
+                            </span>
+                          ) : null}
+                        </span>
+                        <span className="text-sm text-muted">
+                          {copy.detail}
+                        </span>
+                      </span>
+                    </label>
+                  );
+                })}
+              </section>
+            ))
           )}
+          {request.scopes.length > 0 && selectedScopes.length === 0 ? (
+            <p role="alert" className="text-sm text-muted">
+              Select at least one permission to approve, or deny the
+              request.
+            </p>
+          ) : null}
         </div>
 
         <div className="flex flex-col gap-1.5 text-sm text-muted">
-          {readOnly ? (
+          {selectedScopes.length === 0 ? null : selectedReadOnly ? (
             <p>
-              This is read-only. {clientName} cannot post, edit, or delete
-              anything in your account.
+              With this selection, {clientName} cannot post, edit, or
+              delete anything in your account.
+              {selectedScopes.includes("applicants:read")
+                ? " It still cannot accept applicants for you."
+                : ""}
             </p>
           ) : (
             <p>
-              Some of this access can change things. {clientName} should
-              show you a preview and ask you to confirm in the app before
-              it creates or updates anything.
-              {request.scopes.includes("applicants:read")
+              Some of the checked access can change things. {clientName}{" "}
+              should show you a preview and ask you to confirm in the app
+              before it creates or updates anything.
+              {selectedScopes.includes("applicants:read")
                 ? " It still cannot accept applicants for you."
                 : ""}
             </p>
@@ -367,7 +428,7 @@ export function ConsentForm() {
               size="lg"
               width="100%"
               isLoading={deciding === "approve"}
-              isDisabled={deciding !== null}
+              isDisabled={deciding !== null || selectedScopes.length === 0}
               onClick={() => void decide("approve")}
             />
           </div>

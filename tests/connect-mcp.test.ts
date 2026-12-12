@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   activeMcpConnections,
+  additionalMcpScopes,
+  MCP_ALL_SCOPES,
   MCP_DEFAULT_SCOPES,
-  missingMcpScopes,
   resolveMcpServerUrl,
   type McpConnectionRecord,
 } from "@/features/settings/api";
@@ -59,10 +60,22 @@ describe("activeMcpConnections", () => {
   });
 });
 
-describe("missingMcpScopes", () => {
-  it("flags a pre-write connection as needing a reconnect", () => {
+describe("MCP scope defaults", () => {
+  it("defaults to the three read scopes only", () => {
+    expect(MCP_DEFAULT_SCOPES).toEqual([
+      "profile:read",
+      "collab:read",
+      "tasks:read",
+    ]);
+  });
+});
+
+describe("additionalMcpScopes", () => {
+  it("lists opt-in access a read-only connection does not carry", () => {
+    // A read-only connection is a valid choice, not an error: this
+    // only names the extra access available on a reconnect.
     expect(
-      missingMcpScopes([
+      additionalMcpScopes([
         "profile:read",
         "collab:read",
         "tasks:read",
@@ -78,8 +91,8 @@ describe("missingMcpScopes", () => {
   });
 
   it("is empty once a connection carries the full current set", () => {
-    expect(
-      missingMcpScopes([...MCP_DEFAULT_SCOPES, "offline_access"]),
-    ).toEqual([]);
+    expect(additionalMcpScopes([...MCP_ALL_SCOPES, "offline_access"])).toEqual(
+      [],
+    );
   });
 });

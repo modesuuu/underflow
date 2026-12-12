@@ -7,7 +7,7 @@ import { ConfirmDialog } from "@/features/inbox/components/ConfirmDialog";
 import { scopeCopy } from "@/features/oauth/api";
 import {
   listMcpConnections,
-  missingMcpScopes,
+  additionalMcpScopes,
   revokeMcpConnection,
   type McpConnectionRecord,
 } from "../api";
@@ -141,10 +141,10 @@ export function ConnectedAppsSection() {
                     </span>
                   ) : null}
                   {connection.scopes.length > 0 &&
-                  missingMcpScopes(connection.scopes).length > 0 ? (
+                  additionalMcpScopes(connection.scopes).length > 0 ? (
                     <span className="text-xs text-muted">
-                      Older access. Reconnect this app to add the new
-                      read and write permissions.
+                      More access is available. Reconnect and turn on
+                      extra permissions only if you want them.
                     </span>
                   ) : null}
                   <span className="text-xs text-muted">

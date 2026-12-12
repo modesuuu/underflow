@@ -133,13 +133,19 @@ export type McpScope =
   | "posts:write"
   | "applications:write";
 
-/** The full current scope set, read and write. There is no
- *  scope picker and no checkboxes on the consent screen: write
- *  tools show a preview and wait for the user to confirm in the
- *  MCP client before they change anything. Existing connections
- *  keep the scopes they were approved with, so an older one
- *  needs a reconnect to pick up new scopes. */
+/** Scopes checked for the user on the consent screen. Write,
+ *  applicants, and stay-connected start off there and are only
+ *  granted when the user turns them on. */
 export const MCP_DEFAULT_SCOPES = [
+  "profile:read",
+  "collab:read",
+  "tasks:read",
+] as const satisfies readonly McpScope[];
+
+/** Every data scope a connection can carry today, read and write.
+ *  Existing connections keep the scopes they were approved with;
+ *  nothing is added to them automatically. */
+export const MCP_ALL_SCOPES = [
   "profile:read",
   "collab:read",
   "tasks:read",
@@ -150,12 +156,13 @@ export const MCP_DEFAULT_SCOPES = [
   "applications:write",
 ] as const satisfies readonly McpScope[];
 
-/** Current scopes a connection does not carry yet. A non-empty
- *  result means it was approved before those scopes existed and
- *  needs a reconnect to use them. */
-export function missingMcpScopes(scopes: string[]): McpScope[] {
+/** Extra scopes a connection does not carry. A read-only
+ *  connection is a valid choice, not a problem: this only names
+ *  the additional access available if the user reconnects and
+ *  turns more permissions on. */
+export function additionalMcpScopes(scopes: string[]): McpScope[] {
   const granted = new Set(scopes);
-  return MCP_DEFAULT_SCOPES.filter((scope) => !granted.has(scope));
+  return MCP_ALL_SCOPES.filter((scope) => !granted.has(scope));
 }
 
 /** One app connected through OAuth consent (Settings, Account).

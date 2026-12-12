@@ -7,7 +7,7 @@ import { scopeCopy } from "@/features/oauth/api";
 import {
   activeMcpConnections,
   listMcpConnections,
-  missingMcpScopes,
+  additionalMcpScopes,
   resolveMcpServerUrl,
   type McpConnectionRecord,
 } from "../api";
@@ -15,7 +15,7 @@ import {
 const STEPS = [
   "Open an AI app that supports MCP connectors, such as Claude, Gemini, or ChatGPT.",
   "Add a custom MCP connector or server and paste the server URL above.",
-  "Approve the Underflow consent screen when the app redirects you here.",
+  "Approve the Underflow consent screen when the app redirects you here, and choose which permissions to turn on.",
   "Start a chat, enable the Underflow MCP connector, and ask the AI to read your profile, collaborations, or tasks, or to create a task. Write actions show a preview for you to confirm first.",
 ];
 
@@ -55,10 +55,10 @@ export function ConnectMcpSection() {
     }
   };
 
-  const needsReconnect = connections.some(
+  const hasAdditionalAccess = connections.some(
     (connection) =>
       connection.scopes.length > 0 &&
-      missingMcpScopes(connection.scopes).length > 0,
+      additionalMcpScopes(connection.scopes).length > 0,
   );
 
   return (
@@ -70,12 +70,10 @@ export function ConnectMcpSection() {
           </h3>
           <p className="text-sm text-muted">
             Connect Claude, Gemini, ChatGPT, or another MCP client.
-            It can read your profile, collaborations, tasks, and
-            applicants to collaborations you own. It can also create
-            and update tasks, create collaborations and posts, and
-            apply to collaborations, after showing you a preview to
-            confirm. You approve each app separately on the consent
-            screen.
+            You choose what each app can access on the consent
+            screen: read access is checked for you, and write access
+            and reading applicants stay off unless you turn them on.
+            Write actions still show you a preview to confirm first.
           </p>
         </div>
         <span
@@ -88,11 +86,9 @@ export function ConnectMcpSection() {
         >
           {loading
             ? "Checking..."
-            : needsReconnect
-              ? "Reconnect needed"
-              : connections.length > 0
-                ? `Connected (${connections.length})`
-                : "Not connected"}
+            : connections.length > 0
+              ? `Connected (${connections.length})`
+              : "Not connected"}
         </span>
       </div>
 
@@ -142,13 +138,13 @@ export function ConnectMcpSection() {
               </div>
             );
           })}
-          {needsReconnect ? (
-            <p className="rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-muted">
-              One connection was approved before write access existed,
-              so that app can still only read. To add it, disconnect
-              that app in Connected apps below, then add the MCP
-              connector again in the app and approve the new consent
-              screen.
+          {hasAdditionalAccess ? (
+            <p className="text-sm text-muted">
+              More access is available if you want it. A read-only
+              connection is fine as it is. To add write or applicants
+              access, disconnect that app in Connected apps below,
+              then add the MCP connector again in the app and turn
+              those permissions on.
             </p>
           ) : (
             <p className="text-sm text-muted">
