@@ -115,3 +115,55 @@ export async function deleteAccount(
     body: JSON.stringify(payload),
   });
 }
+
+/** MCP personal access token metadata. The raw token is only
+ *  returned once by createMcpToken and is never stored by the UI. */
+export interface McpTokenRecord {
+  id: string;
+  name: string;
+  client_name: string | null;
+  token_prefix: string;
+  scopes: string[];
+  expires_at: string;
+  last_used_at: string | null;
+  revoked_at: string | null;
+  created_at: string;
+  status: "active" | "expired" | "revoked";
+}
+
+export interface CreatedMcpToken extends McpTokenRecord {
+  raw_token: string;
+}
+
+export async function listMcpTokens(): Promise<McpTokenRecord[]> {
+  const res = await apiFetch<ApiEnvelope<McpTokenRecord[]>>(
+    "/api/settings/mcp-tokens",
+  );
+  return res.data ?? [];
+}
+
+export async function createMcpToken(
+  name: string,
+  expiresInDays: number,
+): Promise<CreatedMcpToken> {
+  const res = await apiFetch<ApiEnvelope<CreatedMcpToken>>(
+    "/api/settings/mcp-tokens",
+    {
+      method: "POST",
+      body: JSON.stringify({
+        name,
+        scopes: ["profile:read"],
+        expires_in_days: expiresInDays,
+      }),
+    },
+  );
+  if (!res.data) throw new Error("Token was not returned by the server.");
+  return res.data;
+}
+
+export async function revokeMcpToken(id: string): Promise<void> {
+  await apiFetch<ApiEnvelope<unknown>>(
+    `/api/settings/mcp-tokens/${encodeURIComponent(id)}`,
+    { method: "DELETE" },
+  );
+}
