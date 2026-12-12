@@ -8,50 +8,32 @@ import {
   createMcpToken,
   listMcpTokens,
   revokeMcpToken,
-  type McpScope,
   type McpTokenRecord,
 } from "../api";
 
-/** The permissions a token can be granted, in plain words. The
- *  scope string is what the backend stores and enforces. */
-const SCOPE_OPTIONS: {
-  scope: McpScope;
-  label: string;
-  description: string;
-}[] = [
-  {
-    scope: "profile:read",
-    label: "Read my profile",
-    description: "Your name, username, photo, and bio. Never your email.",
-  },
-  {
-    scope: "collab:read",
-    label: "Search and read collaborations",
-    description: "Find collaborations and read the ones you can access.",
-  },
-  {
-    scope: "tasks:read",
-    label: "Read my tasks",
-    description: "See your planner tasks and when they are due.",
-  },
-];
+/** Plain labels for the scope chips on existing tokens. New tokens
+ *  always receive the full current read-only set from the API helper;
+ *  there is no scope picker in this form. */
+const SCOPE_LABELS: Record<string, string> = {
+  "profile:read": "Read my profile",
+  "collab:read": "Search and read collaborations",
+  "tasks:read": "Read my tasks",
+};
 
 function scopeLabel(scope: string): string {
-  return SCOPE_OPTIONS.find((option) => option.scope === scope)?.label ?? scope;
+  return SCOPE_LABELS[scope] ?? scope;
 }
 
 /**
- * MCP access tokens. A token lets an MCP client read only what the
- * scopes picked below allow. The raw token is shown once after
- * creation and never stored here.
+ * MCP access tokens. A token lets an MCP client read the user's
+ * profile, collaborations, and tasks. The raw token is shown once
+ * after creation and never stored here.
  */
 export function McpTokensSection() {
   const [tokens, setTokens] = useState<McpTokenRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [name, setName] = useState("");
   const [days, setDays] = useState(30);
-  // Least privilege by default: profile only, the rest opt-in.
-  const [scopes, setScopes] = useState<McpScope[]>(["profile:read"]);
   const [creating, setCreating] = useState(false);
   const [rawToken, setRawToken] = useState<string | null>(null);
   const [revokingId, setRevokingId] = useState<string | null>(null);
@@ -80,13 +62,9 @@ export function McpTokensSection() {
       toast.error("Give the token a name first.");
       return;
     }
-    if (scopes.length === 0) {
-      toast.error("Pick at least one permission for the token.");
-      return;
-    }
     setCreating(true);
     try {
-      const created = await createMcpToken(trimmed, days, scopes);
+      const created = await createMcpToken(trimmed, days);
       setRawToken(created.raw_token);
       setName("");
       await load();
@@ -106,16 +84,6 @@ export function McpTokensSection() {
     } catch {
       toast.error("Copy failed. Select the token and copy it manually.");
     }
-  };
-
-  const toggleScope = (scope: McpScope, checked: boolean) => {
-    setScopes((current) =>
-      checked
-        ? SCOPE_OPTIONS.map((option) => option.scope).filter(
-            (candidate) => candidate === scope || current.includes(candidate),
-          )
-        : current.filter((candidate) => candidate !== scope),
-    );
   };
 
   const revoke = async () => {
@@ -146,8 +114,9 @@ export function McpTokensSection() {
       <div className="flex flex-col gap-1">
         <h3 className="text-sm font-semibold text-ink">MCP access tokens</h3>
         <p className="text-sm text-muted">
-          Connect an MCP client with a token that can only read what you
-          allow below. Email and internal account fields are never shared.
+          Connect an MCP client with a read-only token. It can read your
+          profile, collaborations, and tasks. Email and internal account
+          fields are never shared.
         </p>
       </div>
 
@@ -162,76 +131,16 @@ export function McpTokensSection() {
             className={inputClass}
           />
         </label>
-        <fieldset>
-          <legend className="mb-1.5 text-sm font-medium text-ink">
-            Permissions
-          </legend>
-          <p className="mb-2 text-sm text-muted">
-            Pick only what this client needs. Everything here is read-only,
-            and you can revoke the token at any time. Existing tokens keep
-            the permissions they were created with, so create a new token
-            to add collaboration or task access.
+        <div className="rounded-lg border border-line bg-bg px-3 py-2.5">
+          <p className="text-sm text-muted">
+            New tokens automatically get all current read-only access:
+            profile, collaborations, and tasks. Your MCP client may ask
+            you to approve each tool call before it runs. OAuth consent
+            will replace manual tokens later. Existing tokens keep the
+            access they were created with, and you can revoke a token at
+            any time.
           </p>
-          <div className="mb-2 flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() =>
-                setScopes(SCOPE_OPTIONS.map((option) => option.scope))
-              }
-              className="pressable cursor-pointer rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink"
-            >
-              Select all read-only
-            </button>
-            <span className="text-xs text-muted">
-              Selected:{" "}
-              {scopes.length === 0
-                ? "none"
-                : scopes.map((scope) => scopeLabel(scope)).join(", ")}
-            </span>
-          </div>
-          <div className="flex flex-col gap-2">
-            {SCOPE_OPTIONS.map((option) => {
-              const checked = scopes.includes(option.scope);
-              return (
-                <label
-                  key={option.scope}
-                  className={
-                    "flex cursor-pointer items-start gap-2.5 rounded-md border px-3 py-2.5 " +
-                    (checked
-                      ? "border-accent bg-bg"
-                      : "border-line bg-surface")
-                  }
-                >
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={(e) =>
-                      toggleScope(option.scope, e.target.checked)
-                    }
-                    className="mt-0.5 h-4 w-4 shrink-0"
-                    style={{ accentColor: "#35702b" }}
-                  />
-                  <span className="flex min-w-0 flex-col gap-0.5">
-                    <span className="text-sm font-medium text-ink">
-                      {option.label}{" "}
-                      <code className="text-xs font-normal text-muted">
-                        {option.scope}
-                      </code>
-                    </span>
-                    <span className="text-sm text-muted">
-                      {option.description}
-                    </span>
-                  </span>
-                </label>
-              );
-            })}
-          </div>
-          {scopes.length === 0 ? (
-            <p role="alert" className="mt-2 text-sm text-error">
-              Pick at least one permission to create a token.
-            </p>
-          ) : null}
-        </fieldset>
+        </div>
         <div className="flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1.5">
             <span className="text-sm font-medium text-ink">Expires in</span>
@@ -247,7 +156,7 @@ export function McpTokensSection() {
           </label>
           <button
             type="submit"
-            disabled={creating || scopes.length === 0}
+            disabled={creating}
             className="pressable cursor-pointer rounded-md bg-accent px-5 py-2.5 text-sm font-medium text-on-accent transition-opacity disabled:cursor-not-allowed disabled:opacity-60"
           >
             {creating ? "Creating..." : "Create token"}

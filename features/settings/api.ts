@@ -116,9 +116,19 @@ export async function deleteAccount(
   });
 }
 
-/** Scopes a user can grant an MCP token. All three are read-only;
- *  the backend rejects anything outside this allowlist. */
+/** Scopes an MCP developer token can carry today. All three are
+ *  read-only; the backend rejects anything outside this allowlist. */
 export type McpScope = "profile:read" | "collab:read" | "tasks:read";
+
+/** Every token created from Settings gets the full current read-only
+ *  set. There is no per-token scope picker for now: approval happens
+ *  in the MCP client, and OAuth consent replaces manual tokens later.
+ *  Future write or sensitive scopes are deliberately not included. */
+export const MCP_READ_ONLY_SCOPES = [
+  "profile:read",
+  "collab:read",
+  "tasks:read",
+] as const satisfies readonly McpScope[];
 
 /** MCP personal access token metadata. The raw token is only
  *  returned once by createMcpToken and is never stored by the UI. */
@@ -151,18 +161,14 @@ export async function listMcpTokens(): Promise<McpTokenRecord[]> {
 export async function createMcpToken(
   name: string,
   expiresInDays: number,
-  scopes: McpScope[],
 ): Promise<CreatedMcpToken> {
-  if (scopes.length === 0) {
-    throw new Error("Pick at least one permission for the token.");
-  }
   const res = await apiFetch<ApiEnvelope<CreatedMcpToken>>(
     "/api/settings/mcp-tokens",
     {
       method: "POST",
       body: JSON.stringify({
         name,
-        scopes,
+        scopes: [...MCP_READ_ONLY_SCOPES],
         expires_in_days: expiresInDays,
       }),
     },

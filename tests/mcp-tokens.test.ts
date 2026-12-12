@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { apiFetch } from "@/lib/api-client";
-import { createMcpToken, listMcpTokens } from "@/features/settings/api";
+import {
+  createMcpToken,
+  listMcpTokens,
+  MCP_READ_ONLY_SCOPES,
+} from "@/features/settings/api";
 
 vi.mock("@/lib/api-client", async (importOriginal) => {
   const actual =
@@ -16,12 +20,15 @@ describe("createMcpToken", () => {
     mockedFetch.mockResolvedValue({ data: { id: "t1" } });
   });
 
-  it("sends the selected scopes in the create payload", async () => {
-    await createMcpToken("Claude Desktop local", 30, [
+  it("grants exactly the current read-only scopes automatically", async () => {
+    expect(MCP_READ_ONLY_SCOPES).toEqual([
       "profile:read",
       "collab:read",
       "tasks:read",
     ]);
+
+    await createMcpToken("Claude Desktop local", 30);
+
     expect(mockedFetch).toHaveBeenCalledTimes(1);
     expect(mockedFetch).toHaveBeenCalledWith("/api/settings/mcp-tokens", {
       method: "POST",
@@ -31,23 +38,6 @@ describe("createMcpToken", () => {
         expires_in_days: 30,
       }),
     });
-  });
-
-  it("sends only the profile scope when that is all that is selected", async () => {
-    await createMcpToken("Profile only", 7, ["profile:read"]);
-    expect(mockedFetch).toHaveBeenCalledWith("/api/settings/mcp-tokens", {
-      method: "POST",
-      body: JSON.stringify({
-        name: "Profile only",
-        scopes: ["profile:read"],
-        expires_in_days: 7,
-      }),
-    });
-  });
-
-  it("never calls the API with no scopes selected", async () => {
-    await expect(createMcpToken("Nothing", 30, [])).rejects.toThrow();
-    expect(mockedFetch).not.toHaveBeenCalled();
   });
 });
 
