@@ -69,12 +69,18 @@ export function RootShell({ children }: { children: ReactNode }) {
     pathname === "/privacy" ||
     pathname === "/about" ||
     pathname === "/contact";
+  // OAuth consent: a bare page like the auth routes, but with its
+  // own login bounce. RequireAuth preserves the pathname only,
+  // which would drop ?request_id= and kill the request; the
+  // consent screen sends signed-out users to login with the full
+  // path in ?next= instead.
+  const isConsentRoute = pathname === "/oauth/consent";
   // Framed routes (app + admin) own their scrolling through inner
   // containers; the document itself must never scroll, or a stray
   // window scroll leaves the whole frame shifted with a void below
   // it (the admin -> Open post report). Bare routes (auth, legal)
   // keep native document scrolling.
-  const lockDocumentScroll = !isAuthRoute && !isLegalRoute;
+  const lockDocumentScroll = !isAuthRoute && !isLegalRoute && !isConsentRoute;
   useEffect(() => {
     if (!lockDocumentScroll) return;
     const html = document.documentElement;
@@ -97,7 +103,7 @@ export function RootShell({ children }: { children: ReactNode }) {
       return <>{children}</>;
     return <RedirectIfAuthed>{children}</RedirectIfAuthed>;
   }
-  if (isLegalRoute) {
+  if (isLegalRoute || isConsentRoute) {
     return <>{children}</>;
   }
   if (pathname?.startsWith("/admin")) {

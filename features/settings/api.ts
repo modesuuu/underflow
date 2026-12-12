@@ -1,4 +1,9 @@
 import { apiFetch, type ApiEnvelope } from "@/lib/api-client";
+import {
+  normalizeClient,
+  normalizeScopes,
+  unwrapData,
+} from "@/features/oauth/api";
 
 /**
  * PUT /api/profiles/me with the photo fields only — the backend
@@ -121,9 +126,10 @@ export async function deleteAccount(
 export type McpScope = "profile:read" | "collab:read" | "tasks:read";
 
 /** Every token created from Settings gets the full current read-only
- *  set. There is no per-token scope picker for now: approval happens
- *  in the MCP client, and OAuth consent replaces manual tokens later.
- *  Future write or sensitive scopes are deliberately not included. */
+ *  set. There is no per-token scope picker: approval happens in the
+ *  MCP client. OAuth consent is the normal way in now; manual tokens
+ *  stay for local clients. Future write or sensitive scopes are
+ *  deliberately not included. */
 export const MCP_READ_ONLY_SCOPES = [
   "profile:read",
   "collab:read",
@@ -180,6 +186,62 @@ export async function createMcpToken(
 export async function revokeMcpToken(id: string): Promise<void> {
   await apiFetch<ApiEnvelope<unknown>>(
     `/api/settings/mcp-tokens/${encodeURIComponent(id)}`,
+    { method: "DELETE" },
+  );
+}
+
+/** One app connected through OAuth consent (Settings, Account).
+ *  Revoking it cuts the app's access right away. */
+export interface McpConnectionRecord {
+  id: string;
+  clientName: string;
+  clientUri: string | null;
+  redirectHost: string | null;
+  scopes: string[];
+  createdAt: string | null;
+  lastUsedAt: string | null;
+  status: string;
+}
+
+function connectionRows(value: unknown): Record<string, unknown>[] {
+  const data = unwrapData(value);
+  const list = Array.isArray(data)
+    ? data
+    : Array.isArray((data as { connections?: unknown })?.connections)
+      ? ((data as { connections: unknown[] }).connections as unknown[])
+      : Array.isArray((data as { items?: unknown })?.items)
+        ? ((data as { items: unknown[] }).items as unknown[])
+        : [];
+  return list.filter(
+    (row): row is Record<string, unknown> =>
+      row !== null && typeof row === "object",
+  );
+}
+
+export async function listMcpConnections(): Promise<McpConnectionRecord[]> {
+  const res = await apiFetch<unknown>("/api/settings/mcp-connections");
+  return connectionRows(res)
+    .map((row) => {
+      const client = normalizeClient(row.client, row);
+      return {
+        id: String(row.id ?? ""),
+        clientName: client.name,
+        clientUri: client.uri,
+        redirectHost: client.redirectHost,
+        scopes: normalizeScopes(row.scopes),
+        createdAt:
+          typeof row.created_at === "string" ? row.created_at : null,
+        lastUsedAt:
+          typeof row.last_used_at === "string" ? row.last_used_at : null,
+        status: typeof row.status === "string" ? row.status : "active",
+      };
+    })
+    .filter((row) => row.id !== "" && row.status !== "revoked");
+}
+
+export async function revokeMcpConnection(id: string): Promise<void> {
+  await apiFetch<ApiEnvelope<unknown>>(
+    `/api/settings/mcp-connections/${encodeURIComponent(id)}`,
     { method: "DELETE" },
   );
 }

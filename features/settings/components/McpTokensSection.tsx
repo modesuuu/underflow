@@ -135,10 +135,11 @@ export function McpTokensSection() {
           <p className="text-sm text-muted">
             New tokens automatically get all current read-only access:
             profile, collaborations, and tasks. Your MCP client may ask
-            you to approve each tool call before it runs. OAuth consent
-            will replace manual tokens later. Existing tokens keep the
-            access they were created with, and you can revoke a token at
-            any time.
+            you to approve each tool call before it runs. Apps that
+            support sign-in connect through Connected apps above
+            instead; tokens are for local clients. Existing tokens keep
+            the access they were created with, and you can revoke a
+            token at any time.
           </p>
         </div>
         <div className="flex flex-wrap items-end gap-3">
