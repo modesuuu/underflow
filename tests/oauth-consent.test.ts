@@ -50,6 +50,8 @@ describe("scopeCopy", () => {
     expect(scopeCopy("profile:read").title).toMatch(/profile/i);
     expect(scopeCopy("collab:read").title).toMatch(/collaboration/i);
     expect(scopeCopy("tasks:read").title).toMatch(/tasks/i);
+    expect(scopeCopy("tasks:read").detail).toMatch(/planner members/i);
+    expect(scopeCopy("tasks:read").detail).toMatch(/roles/i);
     expect(scopeCopy("applicants:read").title).toMatch(/applicants/i);
     expect(scopeCopy("applicants:read").detail).toMatch(
       /cannot accept/i,
@@ -61,6 +63,8 @@ describe("scopeCopy", () => {
     expect(scopeCopy("tasks:write").title).toMatch(/tasks/i);
     expect(scopeCopy("tasks:write").detail).toMatch(/complete/i);
     expect(scopeCopy("tasks:write").detail).toMatch(/reopen/i);
+    expect(scopeCopy("tasks:write").detail).toMatch(/planner member roles/i);
+    expect(scopeCopy("tasks:write").detail).toMatch(/collaborations you own/i);
     expect(scopeCopy("collab:write").title).toMatch(/collaboration/i);
     expect(scopeCopy("posts:write").title).toMatch(/posts/i);
     expect(scopeCopy("applications:write").title).toMatch(/apply/i);

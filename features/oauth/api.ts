@@ -129,11 +129,12 @@ const SCOPE_COPY: Record<string, { title: string; detail: string }> = {
   "collab:read": {
     title: "Search and read collaborations",
     detail:
-      "Open collaborations, plus the ones you own or joined. Member lists and group links stay private.",
+      "Open collaborations, plus the ones you own or joined. Group links stay private.",
   },
   "tasks:read": {
-    title: "Read your tasks",
-    detail: "Tasks assigned to you or created by you, with their due dates.",
+    title: "Read your tasks and planner members",
+    detail:
+      "Tasks assigned to you or created by you, with their due dates, plus planner members and their roles in collaborations you belong to.",
   },
   "applicants:read": {
     title: "Read applicants to your collaborations",
@@ -141,9 +142,9 @@ const SCOPE_COPY: Record<string, { title: string; detail: string }> = {
       "See who applied to collaborations you own so you can review them yourself. It cannot accept applicants for you.",
   },
   "tasks:write": {
-    title: "Create and update tasks",
+    title: "Create and update tasks and planner roles",
     detail:
-      "Create tasks, edit them, mark them complete, or reopen them in collaborations you can access. It shows a preview and asks you to confirm before anything changes.",
+      "Create tasks, edit them, mark them complete, or reopen them in collaborations you can access, and change planner member roles in collaborations you own. It shows a preview and asks you to confirm before anything changes.",
   },
   "collab:write": {
     title: "Create collaborations",
