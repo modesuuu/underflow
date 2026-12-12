@@ -49,6 +49,8 @@ describe("scopeCopy", () => {
   it("explains the read scopes and offline access in plain words", () => {
     expect(scopeCopy("profile:read").title).toMatch(/profile/i);
     expect(scopeCopy("collab:read").title).toMatch(/collaboration/i);
+    expect(scopeCopy("collab:read").title).toMatch(/skills/i);
+    expect(scopeCopy("collab:read").detail).toMatch(/custom skills/i);
     expect(scopeCopy("tasks:read").title).toMatch(/tasks/i);
     expect(scopeCopy("tasks:read").detail).toMatch(/planner members/i);
     expect(scopeCopy("tasks:read").detail).toMatch(/roles/i);
@@ -66,6 +68,8 @@ describe("scopeCopy", () => {
     expect(scopeCopy("tasks:write").detail).toMatch(/planner member roles/i);
     expect(scopeCopy("tasks:write").detail).toMatch(/collaborations you own/i);
     expect(scopeCopy("collab:write").title).toMatch(/collaboration/i);
+    expect(scopeCopy("collab:write").title).toMatch(/custom skills/i);
+    expect(scopeCopy("collab:write").detail).toMatch(/custom skills/i);
     expect(scopeCopy("posts:write").title).toMatch(/posts/i);
     expect(scopeCopy("applications:write").title).toMatch(/apply/i);
     for (const scope of [

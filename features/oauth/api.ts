@@ -127,9 +127,9 @@ const SCOPE_COPY: Record<string, { title: string; detail: string }> = {
       "Your name, username, photo, bio, and skills. Your email stays private.",
   },
   "collab:read": {
-    title: "Search and read collaborations",
+    title: "Search and read collaborations and skills",
     detail:
-      "Open collaborations, plus the ones you own or joined. Group links stay private.",
+      "Open collaborations, plus the ones you own or joined, and the standard skills and your own custom skills. Group links stay private.",
   },
   "tasks:read": {
     title: "Read your tasks and planner members",
@@ -147,9 +147,9 @@ const SCOPE_COPY: Record<string, { title: string; detail: string }> = {
       "Create tasks, edit them, mark them complete, or reopen them in collaborations you can access, and change planner member roles in collaborations you own. It shows a preview and asks you to confirm before anything changes.",
   },
   "collab:write": {
-    title: "Create collaborations",
+    title: "Create collaborations and custom skills",
     detail:
-      "Create a new collaboration for you. It shows a preview and asks you to confirm before anything is created.",
+      "Create a new collaboration for you and add your own custom skills. It shows a preview and asks you to confirm before anything is created.",
   },
   "posts:write": {
     title: "Create posts",
