@@ -23,7 +23,7 @@ import {
 type Phase = "loading" | "ready" | "expired" | "error" | "missing";
 
 /**
- * OAuth consent screen. An MCP client (Claude, say) sends the
+ * OAuth consent screen. An MCP client sends the
  * user here with ?request_id=...; the backend holds the actual
  * authorization request, so this page only shows what it asks
  * for and posts the decision back. Approving or denying returns

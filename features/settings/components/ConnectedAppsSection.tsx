@@ -21,9 +21,10 @@ function formatDate(value: string | null): string | null {
 }
 
 /**
- * Apps connected through OAuth consent (Claude and other MCP
- * clients). Disconnecting one revokes its access right away;
- * the app has to ask again, on the consent screen, to reconnect.
+ * AI apps connected through OAuth consent, whatever MCP client
+ * they are. Disconnecting one revokes only that app's access
+ * right away; it has to ask again, on the consent screen, to
+ * reconnect.
  */
 export function ConnectedAppsSection() {
   const [connections, setConnections] = useState<McpConnectionRecord[]>([]);
@@ -72,10 +73,11 @@ export function ConnectedAppsSection() {
       <div className="flex flex-col gap-1">
         <h3 className="text-sm font-semibold text-ink">Connected apps</h3>
         <p className="text-sm text-muted">
-          Apps you approved on the consent screen, like Claude. The
-          chips on each app show what it can read and write. Write
-          actions need a preview you confirm in the app first.
-          Disconnect one and it loses access right away.
+          AI apps you approved on the consent screen, such as Claude,
+          Gemini, or ChatGPT. The chips on each app show what it can
+          read and write. Write actions need a preview you confirm in
+          the app first. Disconnect one and only that app loses
+          access, right away.
         </p>
       </div>
 

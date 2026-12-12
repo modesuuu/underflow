@@ -121,8 +121,8 @@ export async function deleteAccount(
   });
 }
 
-/** Scopes an MCP token or connected app can carry today. The
- *  backend rejects anything outside this allowlist. */
+/** Scopes a connected MCP app can carry today. The backend
+ *  rejects anything outside this allowlist. */
 export type McpScope =
   | "profile:read"
   | "collab:read"
@@ -133,13 +133,12 @@ export type McpScope =
   | "posts:write"
   | "applications:write";
 
-/** Every token created from Settings gets the full current set,
- *  read and write. There is no per-token scope picker and no
- *  checkboxes: write tools show a preview and wait for the user
- *  to confirm in the MCP client before they change anything.
- *  Existing tokens and connections keep the scopes they were
- *  approved with, so an older one needs a fresh token or a
- *  reconnect to pick up new scopes. */
+/** The full current scope set, read and write. There is no
+ *  scope picker and no checkboxes on the consent screen: write
+ *  tools show a preview and wait for the user to confirm in the
+ *  MCP client before they change anything. Existing connections
+ *  keep the scopes they were approved with, so an older one
+ *  needs a reconnect to pick up new scopes. */
 export const MCP_DEFAULT_SCOPES = [
   "profile:read",
   "collab:read",
@@ -151,66 +150,12 @@ export const MCP_DEFAULT_SCOPES = [
   "applications:write",
 ] as const satisfies readonly McpScope[];
 
-/** Current scopes a token or connection does not carry yet. A
- *  non-empty result means it was approved before those scopes
- *  existed and needs a reconnect (or a fresh token) to use them. */
+/** Current scopes a connection does not carry yet. A non-empty
+ *  result means it was approved before those scopes existed and
+ *  needs a reconnect to use them. */
 export function missingMcpScopes(scopes: string[]): McpScope[] {
   const granted = new Set(scopes);
   return MCP_DEFAULT_SCOPES.filter((scope) => !granted.has(scope));
-}
-
-/** MCP personal access token metadata. The raw token is only
- *  returned once by createMcpToken and is never stored by the UI. */
-export interface McpTokenRecord {
-  id: string;
-  name: string;
-  client_name: string | null;
-  token_prefix: string;
-  scopes: string[];
-  expires_at: string;
-  last_used_at: string | null;
-  revoked_at: string | null;
-  created_at: string;
-  status: "active" | "expired" | "revoked";
-}
-
-export interface CreatedMcpToken extends McpTokenRecord {
-  raw_token: string;
-}
-
-export async function listMcpTokens(): Promise<McpTokenRecord[]> {
-  const res = await apiFetch<ApiEnvelope<McpTokenRecord[]>>(
-    "/api/settings/mcp-tokens",
-  );
-  // Revoked tokens are gone for good; the Settings list only shows
-  // tokens that still exist (active or expired).
-  return (res.data ?? []).filter((token) => token.status !== "revoked");
-}
-
-export async function createMcpToken(
-  name: string,
-  expiresInDays: number,
-): Promise<CreatedMcpToken> {
-  const res = await apiFetch<ApiEnvelope<CreatedMcpToken>>(
-    "/api/settings/mcp-tokens",
-    {
-      method: "POST",
-      body: JSON.stringify({
-        name,
-        scopes: [...MCP_DEFAULT_SCOPES],
-        expires_in_days: expiresInDays,
-      }),
-    },
-  );
-  if (!res.data) throw new Error("Token was not returned by the server.");
-  return res.data;
-}
-
-export async function revokeMcpToken(id: string): Promise<void> {
-  await apiFetch<ApiEnvelope<unknown>>(
-    `/api/settings/mcp-tokens/${encodeURIComponent(id)}`,
-    { method: "DELETE" },
-  );
 }
 
 /** One app connected through OAuth consent (Settings, Account).
@@ -269,8 +214,8 @@ export async function revokeMcpConnection(id: string): Promise<void> {
   );
 }
 
-/** Public MCP endpoint shown in Settings for Claude.ai custom
- *  connectors. NEXT_PUBLIC_MCP_URL wins when set; the fallback is
+/** Public MCP endpoint shown in Settings for any MCP client.
+ *  NEXT_PUBLIC_MCP_URL wins when set; the fallback is
  *  the current dev tunnel so the showcase flow works out of the
  *  box. A configured base URL gets /mcp appended. */
 export function resolveMcpServerUrl(
@@ -281,23 +226,12 @@ export function resolveMcpServerUrl(
   return value.endsWith("/mcp") ? value : `${value}/mcp`;
 }
 
-/** The active Claude connection, if the user already approved one
- *  on the consent screen. Matched loosely because CIMD/DCR client
- *  names vary; revoked rows never count as connected. */
-export function findClaudeConnection(
+/** Every MCP client the user has approved and not disconnected,
+ *  whatever app it is. Revoked rows never count as connected. */
+export function activeMcpConnections(
   connections: McpConnectionRecord[],
-): McpConnectionRecord | null {
-  return (
-    connections.find((connection) => {
-      if (connection.status === "revoked") return false;
-      const haystack = [
-        connection.clientName,
-        connection.clientUri ?? "",
-        connection.redirectHost ?? "",
-      ]
-        .join(" ")
-        .toLowerCase();
-      return haystack.includes("claude");
-    }) ?? null
+): McpConnectionRecord[] {
+  return connections.filter(
+    (connection) => connection.status !== "revoked",
   );
 }

@@ -1,7 +1,7 @@
 import { apiFetch } from "@/lib/api-client";
 
 /**
- * OAuth consent for MCP clients (Claude and friends). The backend
+ * OAuth consent for MCP clients, whatever AI app they are. The backend
  * parks an authorization request, sends the user here to approve
  * or deny it, and hands back the client callback URL to navigate
  * to. The frontend never builds that URL itself: it only follows

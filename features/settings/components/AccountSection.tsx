@@ -5,8 +5,7 @@ import { LogoutButton } from "@/features/auth/components/LogoutButton";
 import { ChangePasswordForm } from "./ChangePasswordForm";
 import { DeleteAccountForm } from "./DeleteAccountForm";
 import { ConnectedAppsSection } from "./ConnectedAppsSection";
-import { ConnectClaudeSection } from "./ConnectClaudeSection";
-import { McpTokensSection } from "./McpTokensSection";
+import { ConnectMcpSection } from "./ConnectMcpSection";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { SettingsSection } from "./SettingsSection";
 
@@ -62,13 +61,10 @@ export function AccountSection() {
             <ChangePasswordForm />
           </div>
           <div className="border-t border-line pt-4">
-            <ConnectClaudeSection />
+            <ConnectMcpSection />
           </div>
           <div className="border-t border-line pt-4">
             <ConnectedAppsSection />
-          </div>
-          <div className="border-t border-line pt-4">
-            <McpTokensSection />
           </div>
           <LogoutButton />
           <div className="border-t border-line pt-4">
