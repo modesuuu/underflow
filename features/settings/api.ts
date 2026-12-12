@@ -116,6 +116,10 @@ export async function deleteAccount(
   });
 }
 
+/** Scopes a user can grant an MCP token. All three are read-only;
+ *  the backend rejects anything outside this allowlist. */
+export type McpScope = "profile:read" | "collab:read" | "tasks:read";
+
 /** MCP personal access token metadata. The raw token is only
  *  returned once by createMcpToken and is never stored by the UI. */
 export interface McpTokenRecord {
@@ -145,14 +149,18 @@ export async function listMcpTokens(): Promise<McpTokenRecord[]> {
 export async function createMcpToken(
   name: string,
   expiresInDays: number,
+  scopes: McpScope[],
 ): Promise<CreatedMcpToken> {
+  if (scopes.length === 0) {
+    throw new Error("Pick at least one permission for the token.");
+  }
   const res = await apiFetch<ApiEnvelope<CreatedMcpToken>>(
     "/api/settings/mcp-tokens",
     {
       method: "POST",
       body: JSON.stringify({
         name,
-        scopes: ["profile:read"],
+        scopes,
         expires_in_days: expiresInDays,
       }),
     },
