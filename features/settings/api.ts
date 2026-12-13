@@ -1,4 +1,9 @@
 import { apiFetch, type ApiEnvelope } from "@/lib/api-client";
+import {
+  normalizeClient,
+  normalizeScopes,
+  unwrapData,
+} from "@/features/oauth/api";
 
 /**
  * PUT /api/profiles/me with the photo fields only — the backend
@@ -114,4 +119,126 @@ export async function deleteAccount(
     method: "DELETE",
     body: JSON.stringify(payload),
   });
+}
+
+/** Scopes a connected MCP app can carry today. The backend
+ *  rejects anything outside this allowlist. */
+export type McpScope =
+  | "profile:read"
+  | "collab:read"
+  | "tasks:read"
+  | "applicants:read"
+  | "tasks:write"
+  | "collab:write"
+  | "posts:write"
+  | "applications:write";
+
+/** Scopes checked for the user on the consent screen. Write,
+ *  applicants, and stay-connected start off there and are only
+ *  granted when the user turns them on. */
+export const MCP_DEFAULT_SCOPES = [
+  "profile:read",
+  "collab:read",
+  "tasks:read",
+] as const satisfies readonly McpScope[];
+
+/** Every data scope a connection can carry today, read and write.
+ *  Existing connections keep the scopes they were approved with;
+ *  nothing is added to them automatically. */
+export const MCP_ALL_SCOPES = [
+  "profile:read",
+  "collab:read",
+  "tasks:read",
+  "applicants:read",
+  "tasks:write",
+  "collab:write",
+  "posts:write",
+  "applications:write",
+] as const satisfies readonly McpScope[];
+
+/** Extra scopes a connection does not carry. A read-only
+ *  connection is a valid choice, not a problem: this only names
+ *  the additional access available if the user reconnects and
+ *  turns more permissions on. */
+export function additionalMcpScopes(scopes: string[]): McpScope[] {
+  const granted = new Set(scopes);
+  return MCP_ALL_SCOPES.filter((scope) => !granted.has(scope));
+}
+
+/** One app connected through OAuth consent (Settings, Account).
+ *  Revoking it cuts the app's access right away. */
+export interface McpConnectionRecord {
+  id: string;
+  clientName: string;
+  clientUri: string | null;
+  redirectHost: string | null;
+  scopes: string[];
+  createdAt: string | null;
+  lastUsedAt: string | null;
+  status: string;
+}
+
+function connectionRows(value: unknown): Record<string, unknown>[] {
+  const data = unwrapData(value);
+  const list = Array.isArray(data)
+    ? data
+    : Array.isArray((data as { connections?: unknown })?.connections)
+      ? ((data as { connections: unknown[] }).connections as unknown[])
+      : Array.isArray((data as { items?: unknown })?.items)
+        ? ((data as { items: unknown[] }).items as unknown[])
+        : [];
+  return list.filter(
+    (row): row is Record<string, unknown> =>
+      row !== null && typeof row === "object",
+  );
+}
+
+export async function listMcpConnections(): Promise<McpConnectionRecord[]> {
+  const res = await apiFetch<unknown>("/api/settings/mcp-connections");
+  return connectionRows(res)
+    .map((row) => {
+      const client = normalizeClient(row.client, row);
+      return {
+        id: String(row.id ?? ""),
+        clientName: client.name,
+        clientUri: client.uri,
+        redirectHost: client.redirectHost,
+        scopes: normalizeScopes(row.scopes),
+        createdAt:
+          typeof row.created_at === "string" ? row.created_at : null,
+        lastUsedAt:
+          typeof row.last_used_at === "string" ? row.last_used_at : null,
+        status: typeof row.status === "string" ? row.status : "active",
+      };
+    })
+    .filter((row) => row.id !== "" && row.status !== "revoked");
+}
+
+export async function revokeMcpConnection(id: string): Promise<void> {
+  await apiFetch<ApiEnvelope<unknown>>(
+    `/api/settings/mcp-connections/${encodeURIComponent(id)}`,
+    { method: "DELETE" },
+  );
+}
+
+/** Public MCP endpoint shown in Settings for any MCP client.
+ *  NEXT_PUBLIC_MCP_URL wins when set; the fallback is
+ *  the current dev tunnel so the showcase flow works out of the
+ *  box. A configured base URL gets /mcp appended. */
+export function resolveMcpServerUrl(
+  configured: string | undefined = process.env.NEXT_PUBLIC_MCP_URL,
+): string {
+  const value = configured?.trim().replace(/\/+$/, "");
+  if (!value) return "https://mcp-underflow.lorem.web.id/mcp";
+  return value.endsWith("/mcp") ? value : `${value}/mcp`;
+}
+
+/** Every MCP client the user has approved and not disconnected,
+ *  whatever app it is. Revoked rows never count as connected. */
+export function activeMcpConnections(
+  connections: McpConnectionRecord[],
+): McpConnectionRecord[] {
+  return connections.filter(
+    (connection) => connection.status !== "revoked",
+  );
 }
