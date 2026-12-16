@@ -42,6 +42,7 @@ export function CreateBoardDialog() {
       setKind("team");
       setCollab(null);
       setName("");
+      void refreshOwnedCollabs();
     }
   }, [open]);
 

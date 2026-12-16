@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { scrollWithinContainer } from "@/lib/scroll";
 import { useEffect, useRef, useState } from "react";
 import { Avatar } from "@/components/ui/Avatar";
@@ -13,7 +14,11 @@ import { PhotoViewer } from "./PhotoViewer";
 import { PostOptionsMenu } from "./PostOptionsMenu";
 import { ReportedPostNotice } from "./ReportedPostNotice";
 import { ReportForm } from "./ReportForm";
-import { recordView, reportPost, withdrawReport } from "../api";
+import { deletePost, recordView, reportPost, withdrawReport } from "../api";
+import { useSessionUser } from "@/features/auth/store";
+import { ConfirmDialog } from "@/features/inbox/components/ConfirmDialog";
+import { PostModal } from "./PostModal";
+import { toast } from "sonner";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
 import { formatRelativeAgo } from "@/lib/i18n/format";
 
@@ -30,6 +35,12 @@ import { formatRelativeAgo } from "@/lib/i18n/format";
  */
 export function PostDetailBody({ post }: { post: Post }) {
   const { t, lang } = useLanguage();
+  const router = useRouter();
+  const sessionUser = useSessionUser();
+  const isOwner = sessionUser !== null && sessionUser.id === post.author.id;
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [editedText, setEditedText] = useState<string | null>(null);
   const [reported, setReported] = useState(false);
   const [reportFormOpen, setReportFormOpen] = useState(false);
   const [reportedId, setReportedId] = useState<string | null>(null);
@@ -53,6 +64,17 @@ export function PostDetailBody({ post }: { post: Post }) {
     setReportedId(report.id);
     setReportFormOpen(false);
     setReported(true);
+  };
+
+  const handleDelete = async () => {
+    try {
+      await deletePost(post.id);
+      toast.success(t("feed.postDeleted"));
+      router.push("/");
+      router.refresh();
+    } catch {
+      toast(t("feed.couldntDeletePost"));
+    }
   };
 
   const handleUndoReport = async () => {
@@ -104,10 +126,17 @@ export function PostDetailBody({ post }: { post: Post }) {
             <span className="text-xs text-subtle">{post.postedAt ? formatRelativeAgo(post.postedAt, lang) : post.postedAgo}</span>
           </div>
         </Link>
-        <PostOptionsMenu onReport={() => setReportFormOpen(true)} />
+        <PostOptionsMenu
+          {...(isOwner
+            ? {
+                onEdit: () => setEditOpen(true),
+                onDelete: () => setConfirmingDelete(true),
+              }
+            : { onReport: () => setReportFormOpen(true) })}
+        />
       </div>
 
-      <p className="whitespace-pre-wrap text-[15px] leading-relaxed">{post.text}</p>
+      <p className="whitespace-pre-wrap text-[15px] leading-relaxed">{editedText ?? post.text}</p>
 
       <PhotoViewer photos={post.photos} />
 
@@ -132,6 +161,24 @@ export function PostDetailBody({ post }: { post: Post }) {
           <span className="text-xs font-medium">{t("feed.comment")}</span>
         </button>
       </div>
+      {confirmingDelete && (
+        <ConfirmDialog
+          title={t("feed.deletePostTitle")}
+          description={t("feed.deletePostBody")}
+          confirmLabel={t("common.delete")}
+          onConfirm={() => {
+            setConfirmingDelete(false);
+            void handleDelete();
+          }}
+          onCancel={() => setConfirmingDelete(false)}
+        />
+      )}
+      <PostModal
+        open={editOpen}
+        onClose={() => setEditOpen(false)}
+        editing={post}
+        onUpdated={(text) => setEditedText(text)}
+      />
     </div>
   );
 }

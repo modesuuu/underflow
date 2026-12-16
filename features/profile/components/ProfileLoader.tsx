@@ -41,13 +41,13 @@ export function ProfileLoader({ userId }: { userId: string }) {
           if (!cancelled) setFailed(true);
           return;
         }
+        if (!cancelled) setPerson(p);
         const [s, a, pr] = await Promise.all([
           getProfileStats(p),
           getUserActivity(p.id),
           getPersonProjects(p),
         ]);
         if (!cancelled) {
-          setPerson(p);
           setStats(s);
           setActivity(a);
           setProjects(pr);
@@ -74,7 +74,7 @@ export function ProfileLoader({ userId }: { userId: string }) {
     );
   }
 
-  if (!person || !stats) {
+  if (!person) {
     return (
       <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto lg:flex-row lg:overflow-visible">
         <div className="flex w-full shrink-0 flex-col gap-4 lg:w-[300px]">
@@ -96,7 +96,7 @@ export function ProfileLoader({ userId }: { userId: string }) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto lg:flex-row lg:overflow-visible">
-      <ProfileRail person={person} stats={stats} activeTab="overview" />
+      <ProfileRail person={person} stats={stats ?? { completeProjects: 0, postFeed: 0, activeProjects: 0 }} activeTab="overview" />
       <div className="no-scrollbar flex min-w-0 flex-1 flex-col gap-6 lg:min-h-0 lg:overflow-y-auto">
         <ProfileDetailCard person={person} />
         <ProfileSkills person={person} />

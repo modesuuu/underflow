@@ -14,6 +14,7 @@ import { useSyncExternalStore } from "react";
 import { makeBlock } from "./components/BlockBody";
 import type { Block } from "./components/BlockBody";
 import { getMyPlanners } from "./api";
+import { getActiveLang } from "@/lib/i18n/format";
 
 export type PlannerTaskData = {
   title: string;
@@ -69,13 +70,22 @@ const seedBlock = (
   extra?: Partial<Block>,
 ): Block => ({ ...makeBlock(type, text), ...extra });
 
-export const defaultBlocksFor = (title: string): Block[] => [
-  seedBlock(
-    "text",
-    `Catatan untuk "${title}" masih kosong. Klik di sini dan mulai tulis, atau tekan / untuk menambah block.`,
-  ),
-  seedBlock("todo", "Langkah pertama"),
-];
+export const defaultBlocksFor = (title: string): Block[] =>
+  getActiveLang() === "id"
+    ? [
+        seedBlock(
+          "text",
+          `Catatan untuk "${title}" masih kosong. Klik di sini dan mulai tulis, atau tekan / untuk menambah block.`,
+        ),
+        seedBlock("todo", "Langkah pertama"),
+      ]
+    : [
+        seedBlock(
+          "text",
+          `Notes for "${title}" are still empty. Click here and start writing, or press / to add a block.`,
+        ),
+        seedBlock("todo", "First step"),
+      ];
 
 export function seedBoards(): PlannerBoard[] {
   // Seed boards removed (2026-11-27, production cleanup): the dummy

@@ -344,7 +344,7 @@ export function CollabDetailContent({ project }: CollabDetailContentProps) {
             <Icon name="group" size={20} className="text-ink" />
           </div>
         </div>
-        <div className="flex gap-4">
+        <div className="flex flex-wrap gap-4">
           {(liveProject ?? project).members.map((member) =>
             member.isOpenSlot ? (
               /* Open slot: dark-gray circle with white "+" icon */

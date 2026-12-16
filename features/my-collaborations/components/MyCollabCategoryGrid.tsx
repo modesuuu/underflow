@@ -65,17 +65,19 @@ export function MyCollabCategoryGrid({
           <span className="flex size-11 items-center justify-center rounded-full bg-surface">
             <Icon name="search" size={20} className="text-muted" />
           </span>
-          <p className="text-base font-semibold text-ink">{t("mycollab.noMatchTitle")}</p>
+          <p className="text-base font-semibold text-ink">{searching ? t("mycollab.noMatchTitle") : t("planner.noProjectsTitle")}</p>
           <p className="max-w-sm text-sm text-muted">
-            {t("mycollab.categoryNoMatchBody")}
+            {searching ? t("mycollab.categoryNoMatchBody") : t("planner.noProjectsBody")}
           </p>
-          <button
-            type="button"
-            onClick={clearAll}
-            className="pressable mt-2 cursor-pointer rounded-md bg-ink px-4 py-2 text-sm font-medium text-surface transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
-          >
-            {t("mycollab.clearSearchBtn")}
-          </button>
+          {searching && (
+            <button
+              type="button"
+              onClick={clearAll}
+              className="pressable mt-2 cursor-pointer rounded-md bg-ink px-4 py-2 text-sm font-medium text-surface transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+            >
+              {t("mycollab.clearSearchBtn")}
+            </button>
+          )}
         </div>
       ) : (
         <>

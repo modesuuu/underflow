@@ -116,6 +116,14 @@ export function CollabGrid({ initial, clientList, gridClassName }: CollabGridPro
   // across navigations.
   useEffect(() => () => clearToolbar(), []);
 
+  useEffect(() => {
+    if (isClientList) return;
+    const refresh = () => loadFirstPage(query, sortKey);
+    window.addEventListener("underflow:collabs-changed", refresh);
+    return () => window.removeEventListener("underflow:collabs-changed", refresh);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isClientList, query, sortKey]);
+
   /** Page 1 for a query/sort — used by the toolbar effect + Retry. */
   const loadFirstPage = (q: string, sort: CollabSortKey) => {
     setLoadingPage(true);
@@ -232,17 +240,19 @@ export function CollabGrid({ initial, clientList, gridClassName }: CollabGridPro
         /* P2 #12: proper empty view instead of a blank area */
         <div className="flex flex-col items-center gap-3 py-16 text-center">
           <Icon name="search-alt" size={40} className="text-placeholder" />
-          <p className="text-lg font-medium text-ink">{t("collab.noProjectsTitle")}</p>
+          <p className="text-lg font-medium text-ink">{hasActiveFilters(toolbar) ? t("collab.noProjectsTitle") : t("planner.noProjectsTitle")}</p>
           <p className="max-w-xs text-sm text-muted">
-            {t("collab.noProjectsBody")}
+            {hasActiveFilters(toolbar) ? t("collab.noProjectsBody") : t("planner.noProjectsBody")}
           </p>
-          <button
-            type="button"
-            onClick={clearAll}
-            className="pressable mt-1 cursor-pointer rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-ink/40 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
-          >
-            {t("collab.clearSearchFilters")}
-          </button>
+          {hasActiveFilters(toolbar) && (
+            <button
+              type="button"
+              onClick={clearAll}
+              className="pressable mt-1 cursor-pointer rounded-md border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-ink/40 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+            >
+              {t("collab.clearSearchFilters")}
+            </button>
+          )}
         </div>
       ) : (
         /* Person cards in a grid, one page at a time. */

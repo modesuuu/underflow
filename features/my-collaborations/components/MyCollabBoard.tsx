@@ -112,18 +112,20 @@ export function MyCollabBoard({ projects, myUserId }: MyCollabBoardProps) {
             <Icon name="search" size={20} className="text-muted" />
           </span>
           <p className="text-base font-semibold text-ink">
-            {t("mycollab.noMatchTitle")}
+            {query.trim() ? t("mycollab.noMatchTitle") : t("planner.noProjectsTitle")}
           </p>
           <p className="max-w-sm text-sm text-muted">
-            {t("mycollab.noMatchBody")}
+            {query.trim() ? t("mycollab.noMatchBody") : t("planner.noProjectsBody")}
           </p>
-          <button
-            type="button"
-            onClick={clearSearch}
-            className="pressable mt-2 cursor-pointer rounded-md bg-accent px-4 py-2 text-sm font-medium text-on-accent transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
-          >
-            {t("mycollab.clearSearchBtn")}
-          </button>
+          {query.trim() && (
+            <button
+              type="button"
+              onClick={clearSearch}
+              className="pressable mt-2 cursor-pointer rounded-md bg-accent px-4 py-2 text-sm font-medium text-on-accent transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+            >
+              {t("mycollab.clearSearchBtn")}
+            </button>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-4 xl:divide-x xl:divide-line">
