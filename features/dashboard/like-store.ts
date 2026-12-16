@@ -19,6 +19,19 @@ interface LikeState {
   likes: number;
 }
 
+/**
+ * Keep the optimistic count physically possible. The liked flag and
+ * count are synced separately, so a stale pair can otherwise read
+ * liked=true with likes=0 and an unlike would display -1.
+ */
+export function normalizeLikeState(state: LikeState): LikeState {
+  const floor = state.liked ? 1 : 0;
+  const likes = Number.isFinite(state.likes)
+    ? Math.max(floor, Math.floor(state.likes))
+    : floor;
+  return { liked: state.liked, likes };
+}
+
 const store = new Map<string, LikeState>();
 const listeners = new Set<() => void>();
 
@@ -35,7 +48,7 @@ function subscribe(listener: () => void) {
 
 function seed(key: string, initialLiked: boolean, initialLikes: number) {
   if (!store.has(key)) {
-    store.set(key, { liked: initialLiked, likes: initialLikes });
+    store.set(key, normalizeLikeState({ liked: initialLiked, likes: initialLikes }));
   }
 }
 
@@ -55,10 +68,13 @@ export function toggleLike(key: string) {
   const current = store.get(key);
   if (!current) return;
   const nextLiked = !current.liked;
-  store.set(key, {
-    liked: nextLiked,
-    likes: current.likes + (nextLiked ? 1 : -1),
-  });
+  store.set(
+    key,
+    normalizeLikeState({
+      liked: nextLiked,
+      likes: current.likes + (nextLiked ? 1 : -1),
+    })
+  );
   emit();
 }
 
@@ -73,8 +89,9 @@ export function toggleLike(key: string) {
 export function syncLikeCount(key: string, likes: number) {
   const current = store.get(key);
   if (!current) return;
-  if (current.likes === likes) return;
-  store.set(key, { ...current, likes });
+  const next = normalizeLikeState({ ...current, likes });
+  if (current.likes === next.likes) return;
+  store.set(key, next);
   emit();
 }
 
@@ -92,8 +109,9 @@ export function syncLikeCount(key: string, likes: number) {
 export function syncLiked(key: string, liked: boolean) {
   const current = store.get(key);
   if (!current) return;
-  if (current.liked === liked) return;
-  store.set(key, { ...current, liked });
+  const next = normalizeLikeState({ ...current, liked });
+  if (current.liked === next.liked && current.likes === next.likes) return;
+  store.set(key, next);
   emit();
 }
 
