@@ -222,15 +222,34 @@ export async function revokeMcpConnection(id: string): Promise<void> {
 }
 
 /** Public MCP endpoint shown in Settings for any MCP client.
- *  NEXT_PUBLIC_MCP_URL wins when set; the fallback is
- *  the current dev tunnel so the showcase flow works out of the
- *  box. A configured base URL gets /mcp appended. */
+ *  NEXT_PUBLIC_MCP_URL wins when it points at an MCP endpoint;
+ *  a value accidentally set to the frontend /api path is
+ *  corrected from NEXT_PUBLIC_API_URL, whose origin hosts /mcp. */
 export function resolveMcpServerUrl(
   configured: string | undefined = process.env.NEXT_PUBLIC_MCP_URL,
+  apiUrl: string | undefined = process.env.NEXT_PUBLIC_API_URL,
 ): string {
   const value = configured?.trim().replace(/\/+$/, "");
-  if (!value) return "https://mcp-underflow.lorem.web.id/mcp";
-  return value.endsWith("/mcp") ? value : `${value}/mcp`;
+  const api = apiUrl?.trim().replace(/\/+$/, "");
+  if (value) {
+    try {
+      const parsed = new URL(value);
+      if (parsed.pathname === "/api" || parsed.pathname === "/api/mcp") {
+        if (api) return `${new URL(api).origin}/mcp`;
+      }
+    } catch {
+      // Fall through to the configured value below.
+    }
+    return value.endsWith("/mcp") ? value : `${value}/mcp`;
+  }
+  if (api) {
+    try {
+      return `${new URL(api).origin}/mcp`;
+    } catch {
+      // Fall through to the dev tunnel.
+    }
+  }
+  return "https://mcp-underflow.lorem.web.id/mcp";
 }
 
 /** Every MCP client the user has approved and not disconnected,

@@ -477,6 +477,7 @@ export function MakeCollabModal({
     }
     setSubmitting(false);
     setClosing(false);
+    window.dispatchEvent(new Event("underflow:collabs-changed"));
     if (editing) {
       toast.success(t("modal.projectUpdated"), {
         description: t("modal.projectUpdatedBody", { title: title.trim() }),

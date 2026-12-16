@@ -10,10 +10,10 @@ import {
 
 describe("resolveMcpServerUrl", () => {
   it("falls back to the dev tunnel URL", () => {
-    expect(resolveMcpServerUrl(undefined)).toBe(
+    expect(resolveMcpServerUrl(undefined, undefined)).toBe(
       "https://mcp-underflow.lorem.web.id/mcp",
     );
-    expect(resolveMcpServerUrl("  ")).toBe(
+    expect(resolveMcpServerUrl("  ", undefined)).toBe(
       "https://mcp-underflow.lorem.web.id/mcp",
     );
   });
@@ -22,6 +22,15 @@ describe("resolveMcpServerUrl", () => {
     expect(resolveMcpServerUrl("https://mcp.example.com/mcp/")).toBe(
       "https://mcp.example.com/mcp",
     );
+  });
+
+  it("corrects a frontend /api URL using the API origin", () => {
+    expect(
+      resolveMcpServerUrl(
+        "https://app.underflow.web.id/api",
+        "https://api.underflow.web.id",
+      ),
+    ).toBe("https://api.underflow.web.id/mcp");
   });
 
   it("adds /mcp to a configured base URL", () => {
