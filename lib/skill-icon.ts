@@ -31,7 +31,7 @@ const RULES: { icon: string; words: string[] }[] = [
   },
   {
     icon: "support",
-    words: ["assisten", "assistant", "asisten", "support", "admin"],
+    words: ["assisten", "assistant", "asisten", "support"],
   },
   {
     icon: "trending-up",
@@ -60,7 +60,16 @@ const RULES: { icon: string; words: string[] }[] = [
   },
 ];
 
+const OFFICIAL_ICONS: Record<string, string> = {
+  founder: "crown",
+  "co-founder": "group",
+  admin: "shield",
+  monitor: "show",
+};
+
 export function skillIconName(skillName: string): string {
+  const official = OFFICIAL_ICONS[skillName.trim().toLowerCase()];
+  if (official) return official;
   const words = skillName
     .toLowerCase()
     .split(/[^a-z0-9]+/)

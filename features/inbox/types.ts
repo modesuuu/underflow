@@ -75,4 +75,8 @@ export interface Conversation {
   /** Thread kind from the backend; "system" = one-way announcements. */
   kind?: "direct" | "application" | "system";
   application?: ThreadApplication;
+  /** Every application between the two people, oldest first. Two
+   *  people can apply to each other's projects; each application
+   *  gets its own card. */
+  applications?: ThreadApplication[];
 }

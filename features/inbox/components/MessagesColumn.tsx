@@ -53,7 +53,7 @@ export function MessagesColumn({
     if (tab === "archived") return !!thread.archived;
     if (thread.archived) return false;
     if (tab === "unread") return unreadCount(thread) > 0;
-    if (tab === "applications") return !!thread.application;
+    if (tab === "applications") return (thread.applications?.length ?? 0) > 0;
     return true;
   });
   const sorted = [...visible].sort(

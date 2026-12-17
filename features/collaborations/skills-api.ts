@@ -72,6 +72,25 @@ export function validateSkillName(name: string): string | null {
   if (/\d{8,}/.test(name) || (digits >= 6 && digits / name.length > 0.5))
     return LINK;
   if (/(.)\1{3,}/u.test(name.toLowerCase())) return FORMAT;
+  const normalized = name
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)
+    .join(" ");
+  const reserved = [
+    "admin", "administrator", "super admin", "moderator", "monitor",
+    "founder", "co founder", "cofounder", "official", "staff", "owner",
+    "underflow team", "underflow admin", "ai moderator",
+  ];
+  if (
+    reserved.some(
+      (r) =>
+        normalized === r ||
+        normalized.startsWith(r + " ") ||
+        normalized.endsWith(" " + r),
+    )
+  )
+    return "Nama skill mengandung kata yang tidak diperbolehkan.";
   return null;
 }
 
