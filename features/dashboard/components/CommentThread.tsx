@@ -12,6 +12,7 @@ import { LikeButton } from "./LikeButton";
 import { CommentOptionsMenu } from "./CommentOptionsMenu";
 import { ReportForm } from "./ReportForm";
 import { ReportedPostNotice } from "./ReportedPostNotice";
+import { RelativeTime } from "@/components/ui/RelativeTime";
 
 interface CommentItemProps {
   comment: PostComment;
@@ -42,7 +43,7 @@ function CommentItem({
   isNew = false,
   onDelete,
 }: CommentItemProps) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const profileHref = `/profile/${comment.author.id}`;
   const sessionUser = useSessionUser();
   const isOwn = sessionUser !== null && sessionUser.id === comment.author.id;
@@ -76,7 +77,7 @@ function CommentItem({
         {comment.author.name}
       </span>
       <span className="inline-block size-[2px] rounded-full bg-subtle" />
-      <span className="text-xs text-subtle">{comment.postedAgo}</span>
+      <RelativeTime iso={comment.createdAt} fallback={comment.postedAgo} lang={lang} className="text-xs text-subtle" />
     </>
   );
   return (

@@ -20,7 +20,7 @@ import { ConfirmDialog } from "@/features/inbox/components/ConfirmDialog";
 import { PostModal } from "./PostModal";
 import { toast } from "sonner";
 import { useLanguage } from "@/lib/i18n/LanguageProvider";
-import { formatRelativeAgo } from "@/lib/i18n/format";
+import { RelativeTime } from "@/components/ui/RelativeTime";
 
 /**
  * The post itself on the detail page — deliberately the feed
@@ -123,7 +123,7 @@ export function PostDetailBody({ post }: { post: Post }) {
             <span className="text-[15px] font-medium group-hover:underline">
               {post.author.name}
             </span>
-            <span className="text-xs text-subtle">{post.postedAt ? formatRelativeAgo(post.postedAt, lang) : post.postedAgo}</span>
+            <RelativeTime iso={post.postedAt} fallback={post.postedAgo} lang={lang} className="text-xs text-subtle" />
           </div>
         </Link>
         <PostOptionsMenu

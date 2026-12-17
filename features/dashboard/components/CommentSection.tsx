@@ -102,6 +102,7 @@ export function CommentSection({ postId, initialComments, autoFocusComment = fal
         id: tempId,
         author: { id: "me", name: CURRENT_USER.name },
         text,
+        createdAt: new Date().toISOString(),
         postedAgo: formatRelativeAgo(new Date().toISOString(), lang),
         likes: 0,
         liked: false,
