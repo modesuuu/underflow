@@ -23,7 +23,12 @@ import {
   type BackendConversation,
   type BackendInboxMessage,
 } from "./api";
-import type { ApplicationStatus, ChatMessage, Conversation } from "./types";
+import type {
+  ApplicationStatus,
+  ChatMessage,
+  Conversation,
+  ThreadApplication,
+} from "./types";
 import {
   formatShortAgo,
   localeTag,
@@ -142,6 +147,21 @@ function mapMessage(m: BackendInboxMessage): ChatMessage {
   };
 }
 
+function mapApplication(
+  a: NonNullable<BackendConversation["application"]>,
+): ThreadApplication {
+  return {
+    applicationId: a.id,
+    projectId: a.collab_id,
+    projectTitle: a.project_title,
+    projectMeta: a.project_meta,
+    dueLabel: a.due_date ? formatDueDate(a.due_date) : "No due date",
+    slotsLabel: `${a.slots_filled} / ${a.slots_total}`,
+    direction: a.direction,
+    status: a.status,
+  };
+}
+
 function mapConversation(
   b: BackendConversation,
   prev?: Conversation,
@@ -171,20 +191,10 @@ function mapConversation(
             timeLabel: timeLabelOf(b.last_message.created_at),
           }
         : undefined,
-    application: b.application
-      ? {
-          applicationId: b.application.id,
-          projectId: b.application.collab_id,
-          projectTitle: b.application.project_title,
-          projectMeta: b.application.project_meta,
-          dueLabel: b.application.due_date
-            ? formatDueDate(b.application.due_date)
-            : "No due date",
-          slotsLabel: `${b.application.slots_filled} / ${b.application.slots_total}`,
-          direction: b.application.direction,
-          status: b.application.status,
-        }
-      : undefined,
+    application: b.application ? mapApplication(b.application) : undefined,
+    applications: (b.applications ?? (b.application ? [b.application] : [])).map(
+      mapApplication,
+    ),
   };
 }
 
@@ -424,9 +434,12 @@ export function sendMessage(threadId: string, text: string) {
 export async function resolveApplication(
   threadId: string,
   status: Extract<ApplicationStatus, "accepted" | "declined">,
+  applicationId?: string,
 ): Promise<void> {
   const thread = conversations.find((t) => t.id === threadId);
-  const application = thread?.application;
+  const application = applicationId
+    ? thread?.applications?.find((a) => a.applicationId === applicationId)
+    : thread?.application;
   if (!thread || !application) return;
   if (status === "accepted") {
     await acceptCollabApplication(
@@ -439,11 +452,16 @@ export async function resolveApplication(
       application.applicationId,
     );
   }
-  replaceThread(threadId, (t) =>
-    t.application
-      ? { ...t, application: { ...t.application, status } }
-      : t,
-  );
+  replaceThread(threadId, (t) => ({
+    ...t,
+    application:
+      t.application?.applicationId === application.applicationId
+        ? { ...t.application, status }
+        : t.application,
+    applications: t.applications?.map((a) =>
+      a.applicationId === application.applicationId ? { ...a, status } : a,
+    ),
+  }));
   void refreshConversations();
 }
 
@@ -454,17 +472,25 @@ export async function resolveApplication(
  */
 export async function withdrawApplication(projectId: string): Promise<void> {
   await withdrawCollabApplication(projectId);
-  const thread = conversations.find(
-    (t) =>
-      t.application?.projectId === projectId &&
-      t.application.direction === "outgoing",
+  const thread = conversations.find((t) =>
+    t.applications?.some(
+      (a) => a.projectId === projectId && a.direction === "outgoing",
+    ),
   );
   if (thread) {
-    replaceThread(thread.id, (t) =>
-      t.application
-        ? { ...t, application: { ...t.application, status: "withdrawn" } }
-        : t,
-    );
+    replaceThread(thread.id, (t) => ({
+      ...t,
+      application:
+        t.application?.projectId === projectId &&
+        t.application.direction === "outgoing"
+          ? { ...t.application, status: "withdrawn" as const }
+          : t.application,
+      applications: t.applications?.map((a) =>
+        a.projectId === projectId && a.direction === "outgoing"
+          ? { ...a, status: "withdrawn" as const }
+          : a,
+      ),
+    }));
   }
 }
 

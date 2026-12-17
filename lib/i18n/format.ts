@@ -60,18 +60,30 @@ export function tStatic(
 }
 
 /**
- * "just now" / "3h ago" / "2d ago" — localized. Mirrors the buckets
- * the app's mappers have always used (under an hour is "just now";
- * there is no minutes bucket).
+ * "12s ago" / "5m ago" / "3h ago" / "2d ago" — localized.
+ * Under a minute the label counts seconds, then minutes, hours,
+ * and days. After 30 days a relative label stops meaning much,
+ * so it falls back to the date itself.
  */
 export function formatRelativeAgo(iso: string, lang: Lang = activeLang): string {
-  const ms = Date.now() - parseServerTime(iso).getTime();
+  const date = parseServerTime(iso);
+  const ms = Date.now() - date.getTime();
   if (Number.isNaN(ms) || ms < 0) return "";
-  const days = Math.floor(ms / 86_400_000);
-  if (days >= 1) return lang === "id" ? `${days} hari lalu` : `${days}d ago`;
-  const hours = Math.floor(ms / 3_600_000);
-  if (hours >= 1) return lang === "id" ? `${hours} jam lalu` : `${hours}h ago`;
-  return lang === "id" ? "baru saja" : "just now";
+  const seconds = Math.floor(ms / 1_000);
+  if (seconds < 60) return lang === "id" ? `${seconds} dtk lalu` : `${seconds}s ago`;
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return lang === "id" ? `${minutes} mnt lalu` : `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return lang === "id" ? `${hours} jam lalu` : `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 30) return lang === "id" ? `${days} hari lalu` : `${days}d ago`;
+  return new Intl.DateTimeFormat(localeTag(lang), {
+    day: "numeric",
+    month: "short",
+    ...(date.getFullYear() === new Date().getFullYear()
+      ? {}
+      : { year: "numeric" }),
+  }).format(date);
 }
 
 /**

@@ -44,6 +44,7 @@ export interface BackendConversation {
   marked_unread: boolean;
   updated_at: string;
   application: BackendInboxApplication | null;
+  applications?: BackendInboxApplication[];
   kind: string;
 }
 

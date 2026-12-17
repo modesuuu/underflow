@@ -106,7 +106,9 @@ export function ChatPane({
     );
   }
 
-  const { application } = conversation;
+  const applications =
+    conversation.applications ??
+    (conversation.application ? [conversation.application] : []);
 
   // In-conversation search (audit P1 #13): while a query is
   // active the pane renders only the matching messages and the
@@ -125,7 +127,7 @@ export function ChatPane({
   // trailing the whole conversation.
   type Block =
     | { kind: "stack"; from: "me" | "them"; messages: typeof conversation.messages }
-    | { kind: "card" };
+    | { kind: "card"; application: (typeof applications)[number] };
   const blocks: Block[] = [];
   visibleMessages.forEach((message, index) => {
     const lastBlock = blocks[blocks.length - 1];
@@ -134,13 +136,19 @@ export function ChatPane({
     } else {
       blocks.push({ kind: "stack", from: message.from, messages: [message] });
     }
-    if (index === 0 && application && !searching) blocks.push({ kind: "card" });
+    if (index === 0 && !searching) {
+      for (const application of applications) {
+        blocks.push({ kind: "card", application });
+      }
+    }
   });
 
-  const handleResolve = async (status: "accepted" | "declined") => {
-    if (!application) return;
+  const handleResolve = async (
+    status: "accepted" | "declined",
+    application: (typeof applications)[number],
+  ) => {
     try {
-      await resolveApplication(conversation.id, status);
+      await resolveApplication(conversation.id, status, application.applicationId);
       const description =
         status === "accepted"
           ? t("inbox.appAcceptedBody", { name: conversation.name, project: application.projectTitle })
@@ -260,35 +268,41 @@ export function ChatPane({
             </p>
           )}
           {conversation.messages.length === 0 && !searching &&
-            (application ? (
-              <div
-                className={`flex ${
-                  application.direction === "outgoing"
-                    ? "justify-end"
-                    : "justify-start"
-                }`}
-              >
-                <ApplicationCard
-                  application={application}
-                  onResolve={handleResolve}
-                />
-              </div>
+            (applications.length > 0 ? (
+              <>
+                {applications.map((application) => (
+                  <div
+                    key={application.applicationId}
+                    className={`flex ${
+                      application.direction === "outgoing"
+                        ? "justify-end"
+                        : "justify-start"
+                    }`}
+                  >
+                    <ApplicationCard
+                      application={application}
+                      onResolve={(status) => handleResolve(status, application)}
+                    />
+                  </div>
+                ))}
+              </>
             ) : (
               <p className="py-10 text-center text-sm text-muted">
                 {t("inbox.noMessagesInChat")}
               </p>
             ))}
           {blocks.map((block, blockIndex) => {
-            if (block.kind === "card" && application) {
+            if (block.kind === "card") {
+              const { application } = block;
               const mine = application.direction === "outgoing";
               return (
                 <div
-                  key="application-card"
+                  key={`application-card-${application.applicationId}`}
                   className={`flex ${mine ? "justify-end" : "justify-start"}`}
                 >
                   <ApplicationCard
                     application={application}
-                    onResolve={handleResolve}
+                    onResolve={(status) => handleResolve(status, application)}
                   />
                 </div>
               );
